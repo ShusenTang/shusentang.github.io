@@ -6,7 +6,7 @@
   <link href="/atom.xml" rel="self"/>
   
   <link href="https://tangshusen.me/"/>
-  <updated>2026-11-29T07:15:06.332Z</updated>
+  <updated>2026-11-29T10:12:52.363Z</updated>
   <id>https://tangshusen.me/</id>
   
   <author>
@@ -15,6 +15,30 @@
   </author>
   
   <generator uri="http://hexo.io/">Hexo</generator>
+  
+  <entry>
+    <title>Streaming VQ召回模型</title>
+    <link href="https://tangshusen.me/2026/11/29/svq/"/>
+    <id>https://tangshusen.me/2026/11/29/svq/</id>
+    <published>2026-11-29T08:46:19.000Z</published>
+    <updated>2026-11-29T10:12:52.363Z</updated>
+    
+    <summary type="html">
+    
+      &lt;center&gt;&lt;br&gt;&lt;img src=&quot;/2026/11/29/svq/cover.png&quot; width=&quot;800&quot; class=&quot;full-image&quot;&gt;&lt;br&gt;&lt;/center&gt;
+
+&lt;p&gt;本文介绍了最近很流行的Streaming VQ召回模型：首先回顾了一下业界常用的几个经典召回模型及其局限性，然后介绍了Streaming VQ的基本原理，最后对各个方法进行了对比。&lt;/p&gt;
+    
+    </summary>
+    
+      <category term="搜广推" scheme="https://tangshusen.me/categories/%E6%90%9C%E5%B9%BF%E6%8E%A8/"/>
+    
+    
+      <category term="召回" scheme="https://tangshusen.me/tags/%E5%8F%AC%E5%9B%9E/"/>
+    
+      <category term="VQ" scheme="https://tangshusen.me/tags/VQ/"/>
+    
+  </entry>
   
   <entry>
     <title>如何从0到1构建一个Agent</title>
@@ -440,32 +464,6 @@
       <category term="AdaBoost" scheme="https://tangshusen.me/tags/AdaBoost/"/>
     
       <category term="集成学习(ensemble)" scheme="https://tangshusen.me/tags/%E9%9B%86%E6%88%90%E5%AD%A6%E4%B9%A0-ensemble/"/>
-    
-  </entry>
-  
-  <entry>
-    <title>TensorFlow实现多层RNN的一个大坑</title>
-    <link href="https://tangshusen.me/2018/11/13/tf-multi-rnn-bug/"/>
-    <id>https://tangshusen.me/2018/11/13/tf-multi-rnn-bug/</id>
-    <published>2018-11-13T14:30:02.000Z</published>
-    <updated>2018-12-30T09:15:56.162Z</updated>
-    
-    <summary type="html">
-    
-      &lt;center&gt;&lt;br&gt;&lt;img src=&quot;/2018/11/13/tf-multi-rnn-bug/cover.jpg&quot; width=&quot;400&quot; class=&quot;full-image&quot;&gt;&lt;br&gt;&lt;/center&gt;
-    
-    </summary>
-    
-      <category term="Deep Learning" scheme="https://tangshusen.me/categories/Deep-Learning/"/>
-    
-    
-      <category term="tensorflow" scheme="https://tangshusen.me/tags/tensorflow/"/>
-    
-      <category term="RNN" scheme="https://tangshusen.me/tags/RNN/"/>
-    
-      <category term="attention" scheme="https://tangshusen.me/tags/attention/"/>
-    
-      <category term="seq2seq" scheme="https://tangshusen.me/tags/seq2seq/"/>
     
   </entry>
   

@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+
+<html class="theme-next mist use-motion" lang="zh-CN">
+<head><meta name="generator" content="Hexo 3.9.0">
+  <meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+
+
+
+
+
+
+
+
+
+
+
+
+<meta http-equiv="Cache-Control" content="no-transform">
+<meta http-equiv="Cache-Control" content="no-siteapp">
+
+
+
+  <meta name="google-site-verification" content="UM_oWjkmpNS4sC6N8fDEsgSTPTOong_3Muz7XL_l-bQ">
+
+
+
+
+
+
+
+
+  <meta name="baidu-site-verification" content="NntzqnjuUs">
+
+
+
+
+
+
+
+
+
+
+
+
+
+<link href="/lib/font-awesome/css/font-awesome.min.css?v=4.6.2" rel="stylesheet" type="text/css">
+
+<link href="/css/main.css?v=6.5.0" rel="stylesheet" type="text/css">
+
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/my_apple-touch-icon-next.jpg?v=6.5.0">
+
+
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/my_favicon-32x32.jpg?v=6.5.0">
+
+
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/my_favicon-16x16.jpg?v=6.5.0">
+
+
+  <link rel="mask-icon" href="/images/my_logo.jpg?v=6.5.0" color="#222">
+
+
+
+
+
+
+
+
+
+<script type="text/javascript" id="hexo.configurations">
+  var NexT = window.NexT || {};
+  var CONFIG = {
+    root: '/',
+    scheme: 'Mist',
+    version: '6.5.0',
+    sidebar: {"position":"left","display":"always","offset":12,"b2t":false,"scrollpercent":false,"onmobile":true},
+    fancybox: false,
+    fastclick: false,
+    lazyload: false,
+    tabs: true,
+    motion: {"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},
+    algolia: {
+      applicationID: '',
+      apiKey: '',
+      indexName: '',
+      hits: {"per_page":10},
+      labels: {"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}
+    }
+  };
+</script>
+
+
+  
+
+
+
+
+  <meta name="description" content="本文介绍了最近很流行的Streaming VQ召回模型：首先回顾了一下业界常用的几个经典召回模型及其局限性，然后介绍了Streaming VQ的基本原理，最后对各个方法进行了对比。">
+<meta name="keywords" content="召回,VQ">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Streaming VQ召回模型">
+<meta property="og:url" content="https://tangshusen.me/2026/11/29/svq/index.html">
+<meta property="og:site_name" content="TangShusen">
+<meta property="og:description" content="本文介绍了最近很流行的Streaming VQ召回模型：首先回顾了一下业界常用的几个经典召回模型及其局限性，然后介绍了Streaming VQ的基本原理，最后对各个方法进行了对比。">
+<meta property="og:locale" content="zh-CN">
+<meta property="og:image" content="https://tangshusen.me/2026/11/29/svq/cover.png">
+<meta property="og:image" content="https://tangshusen.me/2026/11/29/svq/TDM.png">
+<meta property="og:image" content="https://tangshusen.me/2026/11/29/svq/DR.png">
+<meta property="og:image" content="https://tangshusen.me/2026/11/29/svq/NANN.png">
+<meta property="og:image" content="https://tangshusen.me/2026/11/29/svq/SVQ.png">
+<meta property="og:image" content="https://tangshusen.me/2026/11/29/svq/comparison.png">
+<meta property="og:updated_time" content="2026-11-29T10:12:52.363Z">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Streaming VQ召回模型">
+<meta name="twitter:description" content="本文介绍了最近很流行的Streaming VQ召回模型：首先回顾了一下业界常用的几个经典召回模型及其局限性，然后介绍了Streaming VQ的基本原理，最后对各个方法进行了对比。">
+<meta name="twitter:image" content="https://tangshusen.me/2026/11/29/svq/cover.png">
+
+
+
+  <link rel="alternate" href="/atom.xml" title="TangShusen" type="application/atom+xml">
+
+
+
+
+  <link rel="canonical" href="https://tangshusen.me/2026/11/29/svq/">
+
+
+
+<script type="text/javascript" id="page.configurations">
+  CONFIG.page = {
+    sidebar: "",
+  };
+</script>
+
+  <title>Streaming VQ召回模型 | TangShusen</title>
+  
+
+
+
+
+
+
+
+
+
+
+
+  <noscript>
+  <style type="text/css">
+    .use-motion .motion-element,
+    .use-motion .brand,
+    .use-motion .menu-item,
+    .sidebar-inner,
+    .use-motion .post-block,
+    .use-motion .pagination,
+    .use-motion .comments,
+    .use-motion .post-header,
+    .use-motion .post-body,
+    .use-motion .collection-title { opacity: initial; }
+
+    .use-motion .logo,
+    .use-motion .site-title,
+    .use-motion .site-subtitle {
+      opacity: initial;
+      top: initial;
+    }
+
+    .use-motion {
+      .logo-line-before i { left: initial; }
+      .logo-line-after i { right: initial; }
+    }
+  </style>
+</noscript>
+
+</head>
+
+<body itemscope="" itemtype="http://schema.org/WebPage" lang="zh-CN">
+
+  
+  
+    
+  
+
+  <div class="container sidebar-position-left page-post-detail">
+    <div class="headband"></div>
+
+    <header id="header" class="header" itemscope="" itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-wrapper">
+  <div class="site-meta ">
+    
+
+    <div class="custom-logo-site-title">
+      <a href="/" class="brand" rel="start">
+        <span class="logo-line-before"><i></i></span>
+        <span class="site-title">TangShusen</span>
+        <span class="logo-line-after"><i></i></span>
+      </a>
+    </div>
+    
+  </div>
+
+  <div class="site-nav-toggle">
+    <button aria-label="切换导航栏">
+      <span class="btn-bar"></span>
+      <span class="btn-bar"></span>
+      <span class="btn-bar"></span>
+    </button>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  
+    <ul id="menu" class="menu">
+      
+        
+        
+        
+          
+          <li class="menu-item menu-item-home">
+
+    
+    
+    
+      
+    
+
+    
+
+    <a href="/" rel="section"><i class="menu-item-icon fa fa-fw fa-home"></i> <br>首页</a>
+
+  </li>
+        
+        
+        
+          
+          <li class="menu-item menu-item-tags">
+
+    
+    
+    
+      
+    
+
+    
+
+    <a href="/tags/" rel="section"><i class="menu-item-icon fa fa-fw fa-tags"></i> <br>标签</a>
+
+  </li>
+        
+        
+        
+          
+          <li class="menu-item menu-item-categories">
+
+    
+    
+    
+      
+    
+
+    
+
+    <a href="/categories/" rel="section"><i class="menu-item-icon fa fa-fw fa-th"></i> <br>分类</a>
+
+  </li>
+        
+        
+        
+          
+          <li class="menu-item menu-item-archives">
+
+    
+    
+    
+      
+    
+
+    
+
+    <a href="/archives/" rel="section"><i class="menu-item-icon fa fa-fw fa-archive"></i> <br>归档</a>
+
+  </li>
+        
+        
+        
+          
+          <li class="menu-item menu-item-about">
+
+    
+    
+    
+      
+    
+
+    
+
+    <a href="/about/" rel="section"><i class="menu-item-icon fa fa-fw fa-user"></i> <br>关于</a>
+
+  </li>
+        
+        
+        
+          
+          <li class="menu-item menu-item-findjob">
+
+    
+    
+    
+      
+    
+
+    
+
+    <a href="/findJob/" rel="section"><i class="menu-item-icon fa fa-fw fa-info"></i> <br>内推</a>
+
+  </li>
+
+      
+      
+    </ul>
+  
+
+  
+    
+
+  
+
+  
+</nav>
+
+
+
+  
+
+
+
+</div>
+    </header>
+
+    
+
+
+    <main id="main" class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+          <div id="content" class="content">
+            
+
+  <div id="posts" class="posts-expand">
+    
+
+  
+
+  
+  
+  
+
+  
+
+  <article class="post post-type-normal" itemscope="" itemtype="http://schema.org/Article">
+  
+  
+  
+  <div class="post-block">
+    <link itemprop="mainEntityOfPage" href="https://tangshusen.me/2026/11/29/svq/">
+
+    <span hidden itemprop="author" itemscope="" itemtype="http://schema.org/Person">
+      <meta itemprop="name" content="TangShusen">
+      <meta itemprop="description" content="">
+      <meta itemprop="image" content="/assets/header.jpg">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope="" itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="TangShusen">
+    </span>
+
+    
+      <header class="post-header">
+
+        
+        
+          <h1 class="post-title" itemprop="name headline">Streaming VQ召回模型
+              
+            
+          </h1>
+        
+
+        <div class="post-meta">
+          <span class="post-time">
+
+            
+            
+            
+
+            
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              
+                <span class="post-meta-item-text">发表于</span>
+              
+
+              
+                
+              
+
+              <time title="创建时间：2026-11-29 16:46:19 / 修改时间：18:12:52" itemprop="dateCreated datePublished" datetime="2026-11-29T16:46:19+08:00">2026-11-29</time>
+            
+
+            
+              
+
+              
+            
+          </span>
+
+          
+            <span class="post-category">
+            
+              <span class="post-meta-divider">|</span>
+            
+              <span class="post-meta-item-icon">
+                <i class="fa fa-folder-o"></i>
+              </span>
+              
+                <span class="post-meta-item-text">分类于</span>
+              
+              
+                <span itemprop="about" itemscope="" itemtype="http://schema.org/Thing"><a href="/categories/搜广推/" itemprop="url" rel="index"><span itemprop="name">搜广推</span></a></span>
+
+                
+                
+              
+            </span>
+          
+
+          
+            
+              <span class="post-comments-count">
+                <span class="post-meta-divider">|</span>
+                <span class="post-meta-item-icon">
+                  <i class="fa fa-comment-o"></i>
+                </span>
+                <a href="/2026/11/29/svq/#comments" itemprop="discussionUrl">
+                  <span class="post-meta-item-text">评论数：</span> <span class="post-comments-count valine-comment-count" data-xid="/2026/11/29/svq/" itemprop="commentCount"></span>
+                </a>
+              </span>
+            
+          
+
+          
+          
+             <span id="/2026/11/29/svq/" class="leancloud_visitors" data-flag-title="Streaming VQ召回模型">
+               <span class="post-meta-divider">|</span>
+               <span class="post-meta-item-icon">
+                 <i class="fa fa-eye"></i>
+               </span>
+               
+                 <span class="post-meta-item-text">阅读次数：</span>
+               
+                 <span class="leancloud-visitors-count"></span>
+             </span>
+          
+
+          
+
+          
+
+          
+
+        </div>
+      </header>
+    
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+      
+
+      
+        <center><br><img src="/2026/11/29/svq/cover.png" width="800" class="full-image"><br></center>
+
+<p>本文介绍了最近很流行的Streaming VQ召回模型：首先回顾了一下业界常用的几个经典召回模型及其局限性，然后介绍了Streaming VQ的基本原理，最后对各个方法进行了对比。</p>
+<a id="more"></a>
+<h1 id="经典召回模型回顾"><a href="#经典召回模型回顾" class="headerlink" title="经典召回模型回顾"></a>经典召回模型回顾</h1><h2 id="双塔-HNSW"><a href="#双塔-HNSW" class="headerlink" title="双塔+HNSW"></a>双塔+HNSW</h2><p>双塔（也就是U2I召回）把用户侧和物料侧解耦开，物料侧的表示可以提前算好存下来，在线只需计算用户侧表示，然后用近似最近邻搜索（ANN）搜一下Topk相似的物料就可以了，HNSW（Hierarchical Navigable Small World，核心原理就是分层）作为一种ANN算法，能以极高的召回率快速从海量物品中找出 Top-K 个最相似的向量。“HNSW+双塔”的范式，方法计算负担不大，实现也简单，目前在工业界非常流行。</p>
+<h2 id="TDM树模型"><a href="#TDM树模型" class="headerlink" title="TDM树模型"></a>TDM树模型</h2><p>双塔模型的最大缺点就是用户和物料没做交叉，如果想做交叉的话，复杂度是O(N)，N是物料数往往很大，在线很难抗住；所以阿里提出了树模型TDM，把复杂度降低到O(logN)。具体的，对于一颗二叉树，每个叶子节点对应一个item极其embedding，非叶子节点（虚拟节点，无实际物理含义）可以认为是其子节点的聚类。训练叶子节点embedding时，正负样本的构造和双塔召回一样；当训练非叶子节点时，<strong>当子节点为正样本，则父节点也为正样本，同时采样同层的为负样本</strong>。训练完毕后得到新的节点Embedding，再重新rebuild这颗树。线上serving时，模型从根节点开始遍历，将用户特征和树节点特征送入模型（可以是任意复杂模型）进行交叉打分，从上到下通过beam search直到遍历到叶子结点得到最终的topk结果。SVQ作者认为TDM的前提假设“所有正样本都在同个虚拟节点下”过强，因为建树时聚类都是非个性化的。另外，TDM还有问题是item侧只能用item id（因为虚拟节点只有item embedding，没有其他比如类别、标签这些特征），不利于冷启。关于TDM的讨论可以看这个：<a href="https://zhuanlan.zhihu.com/p/535425154" target="_blank" rel="noopener">三问阿里的TDM召回</a> 总之不是特别优雅。TDM架构如下图所示:</p>
+<center><br><img src="/2026/11/29/svq/TDM.png" width="600" class="full-image"><br></center>
+
+<h2 id="DR"><a href="#DR" class="headerlink" title="DR"></a>DR</h2><p>和TDM思想比较类似，DR（Deep Retrieval）定义一个多层结构，每层有K个节点，每个节点有一个embedding，然后把item定义为一条path（是多对多的），比如三层的三个节点编号[A，B，C]合起来表示一批item。如下图（b）所示，<strong>模型输入不需要item任何信息，只有用户特征</strong>，训练样本中只包含正样本。第一层的输入是用户Embedding，得到选择第一层的节点概率p(c1)；往后的输入是user Embedding concat上一层选择的节点c1的Embedding，得到选择c1的情况下，第二层选择c2的条件概率p(c2|c1)……以此类推。线上serving时，每一层都选择概率最大的K个节点，直到最后一层，最终将K个路径里对应的item全部取出来，作为最终的召回结果。DR的缺点是没有item特征作为输入（TDM好歹还有个item_id特征，DR这啥也没了），而且DR往往最后得到的物料数还很大（几十万），可能后续还得接一个双塔来继续筛选才行。</p>
+<center><br><img src="/2026/11/29/svq/DR.png" width="500" class="full-image"><br></center>
+
+
+<h2 id="NANN二向箔"><a href="#NANN二向箔" class="headerlink" title="NANN二向箔"></a>NANN二向箔</h2><p>TDM和DR，本质上来说都属于“一段式”的近似索引召回。所谓“一段式”是指将模型排序和检索过程联合训练，两者相互作用、相互促进，共同拟合到最优的效果。一段式的优点就是端到端训练将训练和索引目标变得一致，缺点也很明显：中间节点一般是伪节点，因此无法引入item的side infomation。二向箔采用了两段式（模型排序和索引两个过程解耦，解耦之后模型排序的输入就可以有更多item侧特征）近似索引召回，HNSW索引构建利用的是其他模型预先产出的item embedding，舍弃了索引构建与排序的联合训练。</p>
+<center><br><img src="/2026/11/29/svq/NANN.png" width="500" class="full-image"><br></center>
+
+<h2 id="总结与局限"><a href="#总结与局限" class="headerlink" title="总结与局限"></a>总结与局限</h2><p>从上述几个召回模型的发展路线来看，在“HNSW+双塔”上迭代的召回模型，指导思想全都是“<strong>复杂化</strong>”，即我要用更复杂的模型来预估，但面对的候选太大，不能像粗精排那样直接做，需要一些优化。</p>
+<p>这一范式有两个结构性痛点：</p>
+<ul>
+<li><p><strong>即时性（immediacy）</strong>：因为不断有新物品进来，索引需要周期性重建，如果物料很多，索引重建的时间就会很长。在抖音的场景中，十亿级语料构建一次 HNSW 需要 1.5–2 小时，在这段时间内，索引完全固定，新视频无法被及时分配。</p>
+</li>
+<li><p><strong>平衡性（balancing）</strong>：召回的执行逻辑可以概括为“挑出几个索引，然后底下的物料全要“。因此一个好的索引应该每个下面挂的物料数量都差不太多，这样我就可以想要多少比例物料，就拿多少比例的索引就行。但实践中往往不会很平衡，高热item倾向于聚集到少数几个索引中。</p>
+</li>
+</ul>
+<h1 id="Streaming-VQ"><a href="#Streaming-VQ" class="headerlink" title="Streaming VQ"></a>Streaming VQ</h1><p>SVQ的核心判断是：<strong>索引的即时性（immediacy）和平衡性（balancing）与模型复杂度同等重要</strong>。</p>
+<p>核心创新：<strong>把“索引分配”变成一个可在线训练的向量量化问题</strong>。</p>
+<h2 id="基本原理"><a href="#基本原理" class="headerlink" title="基本原理"></a>基本原理</h2><p>如下图所示，Streaming VQ 还是遵循先 <strong>索引</strong> 再 <strong>排序</strong> 。</p>
+<center><br><img src="/2026/11/29/svq/SVQ.png" width="800" class="full-image"><br></center>
+
+<p><strong>索引采用双塔架构</strong>。物品侧和用户侧分别产出蓝色和黄色embedding。量化发生在物品侧：系统维护一组<strong>可学习的 cluster embeddings （就是一个可学习码本）作为索引</strong>。每个 item embedding 在码本中搜索 top-1 最近邻。除了item embedding本身和用户embedding作用计算in-batch softmax loss，这个最近邻cluster也会一样和用户侧计算loss。</p>
+<blockquote>
+<p>注意这里索引阶段还是双塔，论文明确报告复杂模型在索引阶段没有收益，甚至有害（复杂模型的非线性破坏了欧氏空间假设，可能导致cluster和item落入不同子空间）。这意味着 Streaming VQ 虽然“支持复杂排序模型”，但索引表示的表达能力仍然被限制在双塔水平，索引阶段的模型复杂度天花板没有真正被打破。</p>
+</blockquote>
+<p>为了训练的稳定性考虑，索引码本按照EMA（滑动指数平均）的方式来更新（由它所属的物料embedding的滑动平均更新），梯度不回传给码本，而是回传给物品。</p>
+<p>在serving阶段，</p>
+<ul>
+<li>索引：先对cluster排序（计算用户embedding和每个cluster embedding的cosine相似度）</li>
+<li>排序：对胜出的 cluster 对应的所有物品，输入item embedding和用户embedding以及一些交叉特征和序列特征，使用深度模型来完成精细打分。</li>
+</ul>
+<p>要想更有效的召回，上面的SVQ基本型是不够的，还需要一些改动。</p>
+<h2 id="即时性"><a href="#即时性" class="headerlink" title="即时性"></a>即时性</h2><p>在Streaming VQ中，每来一个训练样本，就能得到物料ID和索引ID的关系，<strong>索引-物料的关系就可以流式实时地更新</strong>。这是Streaming VQ最关键的性质，也是名称中强调streaming的由来。</p>
+<p>但纯粹的流式分配会带来一个不对称问题：热门物品因频繁曝光而被充分更新，新提交的、冷门的物品则获得很少的分配机会，分配质量持续恶化。为此，论文引入了一条额外的 <strong>candidate stream</strong>：与按曝光采样的 impression stream 不同，candidate stream 以等概率逐一输入所有候选物品。这些样本<strong>只做前向传播以更新 item-index 分配，不计算损失、不回传梯度</strong>（注意码本更新时按照EMA更新的，无需梯度）。这一设计以极低的代价保证了冷门物品的索引分配也能与当前集群语义保持对齐。</p>
+<h2 id="可修复性：Item-First-原则"><a href="#可修复性：Item-First-原则" class="headerlink" title="可修复性：Item First 原则"></a>可修复性：Item First 原则</h2><p>流失更新而不是定期索引重建意味着失去了通过重建来“修复”退化模型的机会。回顾下 Vanilla VQ-VAE 中的两个损失：一个是重建损失（对应这里就是上面提到的最近邻cluster和用户的 in-batch Softmax），另一个是量化损失，即cluster和物品的L2相似度损失​。后者在计算机视觉中有效，因为pattern是不会变的，一个item可以永远属于某个cluster，但在推荐场景中通常不满足这个假设。cluster语义需要每天变化，物品的归属也应当是动态的。</p>
+<p>这个问题的解决方案很简单，让 item 和用户（而不是和cluster）去计算loss，使item embeding能够独立、及时地更新，确保item的embedding是对的（至于它应该属于谁，是一个更次要的问题），cluster再根据更新后的物品表征进行调整。论文将这一原则提炼为检索模型的设计准则：<strong>Item first — 物品决定索引，而非索引锁定物品。</strong></p>
+<h2 id="平衡性"><a href="#平衡性" class="headerlink" title="平衡性"></a>平衡性</h2><p>由于 cluster 会和用户计算损失，因此天然就会促使cluster分布均匀。假设我们有5个索引，5个物料，那么loss最小的方式是什么呢？那一定是每一个物料放在一个索引上，这样索引的embedding就等于物料的embedding，每个索引为了让loss减小有最大的自由度。反过来，5个物料如果在一个索引上，平均起来的embedding就不那么好优化了。</p>
+<p>SVQ还采用了两个策略使索引更加平衡：</p>
+<p><strong>（1）流行度感知的 EMA 更新</strong> ：在标准 EMA 中插入流行度（物品出现间隔）调节项来抑制高热物品的影响；</p>
+<p><strong>（2）量化扰动：</strong> 在 top-1 最近邻搜索时，对低热索引进行boost使其更容易胜出</p>
+<h2 id="Merge-Sort：语义和热度解耦"><a href="#Merge-Sort：语义和热度解耦" class="headerlink" title="Merge Sort：语义和热度解耦"></a>Merge Sort：语义和热度解耦</h2><p>为了进一步去除热度对聚类的影响，SVQ还对item单独引入了一个热度bias。此时，排序分变成<br>$$<br>\mathbf{u}^T Q(\mathbf{v}) + v_{bias}<br>$$<br>上式两项分别是用户和量化后item（即cluster）的分数 和 item 自身热度bias项。</p>
+<p>这样改动之后，聚类的效果更好，并且<strong>这一项能让在同一个索引内部的物料，也有个东西来凑活排排序</strong>。</p>
+<p>由于同一 cluster 内所有物品共享第一项打分，论文设计了一个在多个cluster的候选队列之间进行merge sort的过程：每个队内按热度 bias 项进行排序，每次取所有队首用总分进行排序（组成一个最大堆）。这样就可以实现<strong>精简索引的输出规模</strong>，而不是必须输出一个cluster的所有物品（这个量级可能很大）。</p>
+<h1 id="对比"><a href="#对比" class="headerlink" title="对比"></a>对比</h1><center><br><img src="/2026/11/29/svq/comparison.png" width="800" class="full-image"><br></center>
+
+<ul>
+<li><strong>推荐导向</strong>：这个指标的意思是说，索引在建立的过程中是不是和目标相关。由于HNSW是完全取决于表征embedding的，所以它和二向箔都不是推荐导向，DR类似，也不是。TDM在训练非叶子结点的时候设计具体任务的loss，所以它是。SVQ索引embedding直接受到loss影响，所以也是。</li>
+<li><strong>（索引阶段）负采样</strong>：HNSW和二向箔不涉及索引负采样。TDM会在父节点之间相互比较，让正样例的父节点经过模型评估后大于负样例的，在文章中也明确说了是用了随机负例。DR的每一层都经过一个softmax，相当于隐式负采样。SVQ在索引阶段保持了一个双塔，直接用非常成熟的in-batch负采样。</li>
+<li><strong>热度消偏</strong>：和上面相关，in-batch负采样自带一个很成熟的热度消偏方案，直接可以用上。这一点也是SVQ能让索引比较平衡的重要原因。</li>
+<li><strong>重建索引时间消耗</strong>：除了SVQ不需要重建索引之外，其他现存的召回模型都需要。</li>
+<li><strong>承载候选限制</strong>：这是指使用相应方法，单机能存储多少候选。HNSW中要存储的元数据比较复杂，所以大概到1.7亿就上不去了。DR相对来说简单点，假如有三层，那么三个数字表示一批候选，但DR中允许多个path表示同一个item，所以这里设置是几，就要翻几倍。SVQ的存储方案最简单，一个cluster ID就直接对应一批item ID，所以SVQ能承载的候选量最大。</li>
+<li><strong>计算触达数</strong>：就是排序阶段，要计算多少结果。</li>
+<li><strong>可承载排序模型</strong>：在排序模型上，TDM，二向箔，SVQ可以使用复杂模型。这里DR是有点特别的，它的索引模型是个复杂模型，然而排序模型又变成双塔了，有点头重脚轻。</li>
+</ul>
+<h1 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h1><ul>
+<li>原始论文：<a href="https://arxiv.org/pdf/2501.08695" target="_blank" rel="noopener">Real-time Indexing for Large-scale Recommendation by Streaming Vector Quantization Retriever</a></li>
+<li>作者知乎解读：<a href="https://zhuanlan.zhihu.com/p/21751563983" target="_blank" rel="noopener">https://zhuanlan.zhihu.com/p/21751563983</a></li>
+</ul>
+
+      
+    </div>
+
+    
+      
+
+
+    
+
+    
+    
+    
+
+    
+
+    
+       
+    
+    
+      <div>
+        <div style="padding: 10px 0; margin: 20px auto; width: 90%; text-align: center;">
+  <div></div>
+  <button id="rewardButton" disable="enable" onclick="var qr = document.getElementById('QR'); if (qr.style.display === 'none') {qr.style.display='block';} else {qr.style.display='none'}">
+    <span>打赏</span>
+  </button>
+  <div id="QR" style="display: none;">
+
+    
+      <div id="wechat" style="display: inline-block">
+        <img id="wechat_qr" src="/assets/wechatpay.jpg" alt="TangShusen 微信支付">
+        <p>微信支付</p>
+      </div>
+    
+
+    
+      <div id="alipay" style="display: inline-block">
+        <img id="alipay_qr" src="/assets/alipay.jpg" alt="TangShusen 支付宝">
+        <p>支付宝</p>
+      </div>
+    
+
+    
+
+  </div>
+</div>
+
+      </div>
+    
+
+    
+
+    <footer class="post-footer">
+      
+        <div class="post-tags">
+          
+            <a href="/tags/召回/" rel="tag"># 召回</a>
+          
+            <a href="/tags/VQ/" rel="tag"># VQ</a>
+          
+        </div>
+      
+
+      
+      
+      
+
+      
+        <div class="post-nav">
+          <div class="post-nav-next post-nav-item">
+            
+              <a href="/2026/11/29/agent/" rel="next" title="如何从0到1构建一个Agent">
+                <i class="fa fa-chevron-left"></i> 如何从0到1构建一个Agent
+              </a>
+            
+          </div>
+
+          <span class="post-nav-divider"></span>
+
+          <div class="post-nav-prev post-nav-item">
+            
+          </div>
+        </div>
+      
+
+      
+      
+    </footer>
+  </div>
+  
+  
+  
+  </article>
+
+
+  </div>
+
+
+          </div>
+          
+
+  
+    <div class="comments" id="comments">
+    </div>
+  
+
+
+
+        </div>
+        
+          
+  
+  <div class="sidebar-toggle">
+    <div class="sidebar-toggle-line-wrap">
+      <span class="sidebar-toggle-line sidebar-toggle-line-first"></span>
+      <span class="sidebar-toggle-line sidebar-toggle-line-middle"></span>
+      <span class="sidebar-toggle-line sidebar-toggle-line-last"></span>
+    </div>
+  </div>
+
+  <aside id="sidebar" class="sidebar">
+    
+      <div id="sidebar-dimmer"></div>
+    
+    <div class="sidebar-inner">
+
+      
+
+      
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc sidebar-nav-active" data-target="post-toc-wrap">
+            文章目录
+          </li>
+          <li class="sidebar-nav-overview" data-target="site-overview-wrap">
+            站点概览
+          </li>
+        </ul>
+      
+
+      <section class="site-overview-wrap sidebar-panel">
+        <div class="site-overview">
+          <div class="site-author motion-element" itemprop="author" itemscope="" itemtype="http://schema.org/Person">
+            
+              <img class="site-author-image" itemprop="image" src="/assets/header.jpg" alt="TangShusen">
+            
+              <p class="site-author-name" itemprop="name">TangShusen</p>
+              <p class="site-description motion-element" itemprop="description"></p>
+          </div>
+
+          
+            <nav class="site-state motion-element">
+              
+                <div class="site-state-item site-state-posts">
+                
+                  <a href="/archives/">
+                
+                    <span class="site-state-item-count">22</span>
+                    <span class="site-state-item-name">日志</span>
+                  </a>
+                </div>
+              
+
+              
+                
+                
+                <div class="site-state-item site-state-categories">
+                  <a href="/categories/index.html">
+                    
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                    <span class="site-state-item-count">10</span>
+                    <span class="site-state-item-name">分类</span>
+                  </a>
+                </div>
+              
+
+              
+                
+                
+                <div class="site-state-item site-state-tags">
+                  <a href="/tags/index.html">
+                    
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                    <span class="site-state-item-count">37</span>
+                    <span class="site-state-item-name">标签</span>
+                  </a>
+                </div>
+              
+            </nav>
+          
+
+          
+            <div class="feed-link motion-element">
+              <a href="/atom.xml" rel="alternate">
+                <i class="fa fa-rss"></i>
+                RSS
+              </a>
+            </div>
+          
+
+          
+            <div class="links-of-author motion-element">
+              
+                <span class="links-of-author-item">
+                  
+                  
+                    
+                  
+                  
+                    
+                  
+                  <a href="https://github.com/shusentang" title="GitHub &rarr; https://github.com/shusentang" rel="noopener" target="_blank"><i class="fa fa-fw fa-github"></i>GitHub</a>
+                </span>
+              
+                <span class="links-of-author-item">
+                  
+                  
+                    
+                  
+                  
+                    
+                  
+                  <a href="https://www.zhihu.com/people/tang-shu-sen-77/activities" title="知乎 &rarr; https://www.zhihu.com/people/tang-shu-sen-77/activities" rel="noopener" target="_blank"><i class="fa fa-fw fa-globe"></i>知乎</a>
+                </span>
+              
+            </div>
+          
+
+          
+
+          
+          
+            <div class="links-of-blogroll motion-element links-of-blogroll-block">
+              <div class="links-of-blogroll-title">
+                <i class="fa  fa-fw fa-link"></i>
+                我的项目
+              </div>
+              <ul class="links-of-blogroll-list">
+                
+                  <li class="links-of-blogroll-item">
+                    <a href="https://github.com/ShusenTang/LeetCode" title="https://github.com/ShusenTang/LeetCode" rel="noopener" target="_blank">LeetCode题解</a>
+                  </li>
+                
+                  <li class="links-of-blogroll-item">
+                    <a href="https://shusentang.github.io/Dive-into-DL-PyTorch" title="https://shusentang.github.io/Dive-into-DL-PyTorch" rel="noopener" target="_blank">《动手学深度学习》(PyTorch版)</a>
+                  </li>
+                
+                  <li class="links-of-blogroll-item">
+                    <a href="https://shusentang.github.io/Deep-Learning-with-PyTorch-Chinese" title="https://shusentang.github.io/Deep-Learning-with-PyTorch-Chinese" rel="noopener" target="_blank">《Deep Learning with PyTorch》中文翻译</a>
+                  </li>
+                
+              </ul>
+            </div>
+          
+
+          
+            
+          
+          
+
+        </div>
+      </section>
+
+      
+      <!--noindex-->
+        <section class="post-toc-wrap motion-element sidebar-panel sidebar-panel-active">
+          <div class="post-toc">
+
+            
+              
+            
+
+            
+              <div class="post-toc-content"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#经典召回模型回顾"><span class="nav-text">经典召回模型回顾</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#双塔-HNSW"><span class="nav-text">双塔+HNSW</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#TDM树模型"><span class="nav-text">TDM树模型</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#DR"><span class="nav-text">DR</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#NANN二向箔"><span class="nav-text">NANN二向箔</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#总结与局限"><span class="nav-text">总结与局限</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#Streaming-VQ"><span class="nav-text">Streaming VQ</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#基本原理"><span class="nav-text">基本原理</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#即时性"><span class="nav-text">即时性</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#可修复性：Item-First-原则"><span class="nav-text">可修复性：Item First 原则</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#平衡性"><span class="nav-text">平衡性</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Merge-Sort：语义和热度解耦"><span class="nav-text">Merge Sort：语义和热度解耦</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#对比"><span class="nav-text">对比</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#参考"><span class="nav-text">参考</span></a></li></ol></div>
+            
+
+          </div>
+        </section>
+      <!--/noindex-->
+      
+
+      
+
+    </div>
+  </aside>
+
+
+        
+      </div>
+    </main>
+
+    <footer id="footer" class="footer">
+      <div class="footer-inner">
+        <div class="copyright">&copy; 2018 – <span itemprop="copyrightYear">2026</span>
+  <span class="with-love" id="animate">
+    <i class="fa fa-user"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">TangShusen tip:本博客在电脑端食用更佳~</span>
+
+  
+
+  
+</div>
+
+
+
+
+
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+    <span id="busuanzi_container_site_pv">total view times: <span id="busuanzi_value_site_pv"></span>
+</span>
+
+
+
+
+
+
+        
+
+
+
+
+
+
+
+
+        
+      </div>
+    </footer>
+
+    
+      <div class="back-to-top">
+        <i class="fa fa-arrow-up"></i>
+        
+      </div>
+    
+
+    
+	
+    
+
+    
+  </div>
+
+  
+
+<script type="text/javascript">
+  if (Object.prototype.toString.call(window.Promise) !== '[object Function]') {
+    window.Promise = null;
+  }
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+    
+      
+  
+  <script type="text/javascript" color="0,0,255" opacity="0.5" zindex="-1" count="99" src="/lib/canvas-nest/canvas-nest.min.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+  
+    <script type="text/javascript" src="/lib/jquery/index.js?v=2.1.3"></script>
+  
+
+  
+  
+    <script type="text/javascript" src="/lib/velocity/velocity.min.js?v=1.2.1"></script>
+  
+
+  
+  
+    <script type="text/javascript" src="/lib/velocity/velocity.ui.min.js?v=1.2.1"></script>
+  
+
+
+  
+
+
+  <script type="text/javascript" src="/js/src/utils.js?v=6.5.0"></script>
+
+  <script type="text/javascript" src="/js/src/motion.js?v=6.5.0"></script>
+
+
+
+  
+  
+
+  
+  <script type="text/javascript" src="/js/src/scrollspy.js?v=6.5.0"></script>
+<script type="text/javascript" src="/js/src/post-details.js?v=6.5.0"></script>
+
+
+
+  
+
+
+  <script type="text/javascript" src="/js/src/bootstrap.js?v=6.5.0"></script>
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+
+  <script src="//cdn1.lncld.net/static/js/3.0.4/av-min.js"></script>
+  
+  
+  <script src="//unpkg.com/valine/dist/Valine.min.js"></script>
+  
+  <script type="text/javascript">
+    var GUEST = ['nick','mail','link'];
+    var guest = 'nick,mail,link';
+    guest = guest.split(',').filter(function (item) {
+      return GUEST.indexOf(item)>-1;
+    });
+    new Valine({
+        el: '#comments' ,
+        verify: false,
+        notify: true,
+        appId: 'Bi7QlJPklJ2hjFFoWMd1D2gB-gzGzoHsz',
+        appKey: 'yMWxfGo3ABn8yS13Ytq43Rdk',
+        placeholder: '在上面填上你的邮箱再评论可以收到我的回复哟~',
+        avatar:'mm',
+        meta:guest,
+        pageSize:'10' || 10,
+        visitor: false
+    });
+  </script>
+
+
+
+  
+
+
+
+
+
+  
+
+  
+  <script>
+    
+    function addCount(Counter) {
+      var $visitors = $(".leancloud_visitors");
+      var url = $visitors.attr('id').trim();
+      var title = $visitors.attr('data-flag-title').trim();
+
+      Counter('get', '/classes/Counter', { where: JSON.stringify({ url }) })
+        .done(function ({ results }) {
+          if (results.length > 0) {
+            var counter = results[0];
+            
+            Counter('put', `/classes/Counter/${counter.objectId}`, JSON.stringify({ time: { "__op":"Increment", "amount":1 } }))
+            
+            .done(function () {
+                  var $element = $(document.getElementById(url));
+                  $element.find('.leancloud-visitors-count').text(counter.time + 1);
+            })
+            
+            .fail(function ({ responseJSON }) {
+                console.log('Failed to save Visitor num, with error message: ' + responseJSON.error);
+            })
+          } else {
+            
+              var $element = $(document.getElementById(url));
+              $element.find('.leancloud-visitors-count').text('Counter not initialized! See more at console err msg.');
+              console.error('ATTENTION! LeanCloud counter has security bug, see here how to solve it: https://github.com/theme-next/hexo-leancloud-counter-security. \n But you also can use LeanCloud without security, by set \'security\' option to \'false\'.');
+            
+          }
+        })
+      .fail(function ({ responseJSON }) {
+        console.log('LeanCloud Counter Error:' + responseJSON.code + " " + responseJSON.error);
+      });
+    }
+    
+
+    $(function() {
+      $.get('https://app-router.leancloud.cn/2/route?appId=' + "TH5bGglgABPqXSsUxDTpqs7l-gzGzoHsz")
+        .done(function ({ api_server }) {
+          var Counter = function (method, url, data) {
+            return $.ajax({
+              method: method,
+              url: `https://${api_server}/1.1${url}`,
+              headers: {
+                'X-LC-Id': "TH5bGglgABPqXSsUxDTpqs7l-gzGzoHsz",
+                'X-LC-Key': "zK9lN00t9W1flFbM75hsjojR",
+                'Content-Type': 'application/json',
+              },
+              data: data,
+            });
+          };
+          
+          addCount(Counter);
+          
+        })
+    });
+  </script>
+
+
+
+  
+
+  
+
+  
+
+  
+  
+
+  
+  
+
+  
+    
+      <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      tex2jax: {
+        inlineMath: [ ['$','$'], ["\\(","\\)"]  ],
+        processEscapes: true,
+        skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      TeX: {equationNumbers: { autoNumber: "AMS" }}
+    });
+</script>
+
+<script type="text/x-mathjax-config">
+    MathJax.Hub.Queue(function() {
+      var all = MathJax.Hub.getAllJax(), i;
+        for (i=0; i < all.length; i += 1) {
+          all[i].SourceElement().parentNode.className += ' has-jax';
+        }
+    });
+</script>
+<script type="text/javascript" src="//cdn.jsdelivr.net/npm/mathjax@2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+    
+  
+
+
+  
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+</body>
+</html>
