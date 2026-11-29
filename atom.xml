@@ -6,7 +6,7 @@
   <link href="/atom.xml" rel="self"/>
   
   <link href="https://tangshusen.me/"/>
-  <updated>2026-09-13T08:16:16.513Z</updated>
+  <updated>2026-11-29T07:15:06.332Z</updated>
   <id>https://tangshusen.me/</id>
   
   <author>
@@ -15,6 +15,28 @@
   </author>
   
   <generator uri="http://hexo.io/">Hexo</generator>
+  
+  <entry>
+    <title>如何从0到1构建一个Agent</title>
+    <link href="https://tangshusen.me/2026/11/29/agent/"/>
+    <id>https://tangshusen.me/2026/11/29/agent/</id>
+    <published>2026-11-29T05:43:20.000Z</published>
+    <updated>2026-11-29T07:15:06.332Z</updated>
+    
+    <summary type="html">
+    
+      &lt;center&gt;&lt;br&gt;&lt;img src=&quot;/2026/11/29/agent/cover.png&quot; width=&quot;600&quot; class=&quot;full-image&quot;&gt;&lt;br&gt;&lt;/center&gt;
+
+&lt;p&gt;本文介绍如何从0到1构建一个Agent，包括常见范式、记忆与检索、上下文工程、通信协议等，主要参考开源项目 &lt;a href=&quot;https://hello-agents.datawhale.cc/#/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Hello-Agents&lt;/a&gt; 。&lt;/p&gt;
+    
+    </summary>
+    
+      <category term="AI" scheme="https://tangshusen.me/categories/AI/"/>
+    
+    
+      <category term="Agent" scheme="https://tangshusen.me/tags/Agent/"/>
+    
+  </entry>
   
   <entry>
     <title>生成式推荐中的SID构建方法</title>
@@ -444,30 +466,6 @@
       <category term="attention" scheme="https://tangshusen.me/tags/attention/"/>
     
       <category term="seq2seq" scheme="https://tangshusen.me/tags/seq2seq/"/>
-    
-  </entry>
-  
-  <entry>
-    <title>看了这篇文章你还不懂SVM你就来打我</title>
-    <link href="https://tangshusen.me/2018/10/27/SVM/"/>
-    <id>https://tangshusen.me/2018/10/27/SVM/</id>
-    <published>2018-10-27T15:19:45.000Z</published>
-    <updated>2018-12-30T09:15:43.822Z</updated>
-    
-    <summary type="html">
-    
-      &lt;center&gt;&lt;br&gt;&lt;img src=&quot;/2018/10/27/SVM/cover.png&quot; width=&quot;300&quot; class=&quot;full-image&quot;&gt;&lt;br&gt;&lt;/center&gt;
-    
-    </summary>
-    
-      <category term="Machine Learning" scheme="https://tangshusen.me/categories/Machine-Learning/"/>
-    
-    
-      <category term="SVM" scheme="https://tangshusen.me/tags/SVM/"/>
-    
-      <category term="kernel trick" scheme="https://tangshusen.me/tags/kernel-trick/"/>
-    
-      <category term="classification" scheme="https://tangshusen.me/tags/classification/"/>
     
   </entry>
   
