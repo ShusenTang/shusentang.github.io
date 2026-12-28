@@ -6,7 +6,7 @@
   <link href="/atom.xml" rel="self"/>
   
   <link href="https://tangshusen.me/"/>
-  <updated>2026-12-28T07:03:20.694Z</updated>
+  <updated>2026-12-28T07:43:51.078Z</updated>
   <id>https://tangshusen.me/</id>
   
   <author>
@@ -15,6 +15,26 @@
   </author>
   
   <generator uri="http://hexo.io/">Hexo</generator>
+  
+  <entry>
+    <title>门控注意力Gated Attention</title>
+    <link href="https://tangshusen.me/2026/12/28/gated-attention/"/>
+    <id>https://tangshusen.me/2026/12/28/gated-attention/</id>
+    <published>2026-12-28T07:25:17.000Z</published>
+    <updated>2026-12-28T07:43:51.078Z</updated>
+    
+    <summary type="html">
+    
+      &lt;p&gt;门控机制已经被广泛应用，从早期的LSTM到近期的SwiGLU，以及推荐系统的里经常加的涨点利器LHUC；阿里Qwen的这篇 Gated Attention 在传统的多头Attention 添加了一个门控，极大提升了模型性能和训练稳定性；论文进行了大量的实验，回答了 &lt;strong&gt;“门控到底贡献了什么、为什么有效、放在哪里最有效”&lt;/strong&gt;，有一些比较有趣的insight，这里做一个简单的记录留作日后参考。&lt;/p&gt;
+    
+    </summary>
+    
+      <category term="LLM" scheme="https://tangshusen.me/categories/LLM/"/>
+    
+    
+      <category term="Attention" scheme="https://tangshusen.me/tags/Attention/"/>
+    
+  </entry>
   
   <entry>
     <title>Streaming VQ召回模型与实践经验</title>
@@ -442,28 +462,6 @@
       <category term="马拉车算法" scheme="https://tangshusen.me/tags/%E9%A9%AC%E6%8B%89%E8%BD%A6%E7%AE%97%E6%B3%95/"/>
     
       <category term="字符串" scheme="https://tangshusen.me/tags/%E5%AD%97%E7%AC%A6%E4%B8%B2/"/>
-    
-  </entry>
-  
-  <entry>
-    <title>AdaBoost算法详解与python实现</title>
-    <link href="https://tangshusen.me/2018/11/18/adaboost/"/>
-    <id>https://tangshusen.me/2018/11/18/adaboost/</id>
-    <published>2018-11-18T14:05:04.000Z</published>
-    <updated>2018-12-30T09:14:14.935Z</updated>
-    
-    <summary type="html">
-    
-      &lt;p&gt;目前网上大多数博客只介绍了AdaBoost算法是什么，但是鲜有人介绍为什么Adaboost长这样，本文对此给出了详细的解释。&lt;br&gt;&lt;/p&gt;
-    
-    </summary>
-    
-      <category term="Machine Learning" scheme="https://tangshusen.me/categories/Machine-Learning/"/>
-    
-    
-      <category term="AdaBoost" scheme="https://tangshusen.me/tags/AdaBoost/"/>
-    
-      <category term="集成学习(ensemble)" scheme="https://tangshusen.me/tags/%E9%9B%86%E6%88%90%E5%AD%A6%E4%B9%A0-ensemble/"/>
     
   </entry>
   
