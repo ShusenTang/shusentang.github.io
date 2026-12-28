@@ -20,4 +20,5 @@
 {"title":"LLM中的位置编码","url":"/2026/09/06/position-embed/"},
 {"title":"生成式推荐中的SID构建方法","url":"/2026/09/13/sid/"},
 {"title":"如何从0到1构建一个Agent","url":"/2026/11/29/agent/"},
+{"title":"Streaming VQ召回模型","url":"/2026/11/29/svq/"},
 ]

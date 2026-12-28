@@ -6,7 +6,7 @@
   <link href="/atom.xml" rel="self"/>
   
   <link href="https://tangshusen.me/"/>
-  <updated>2026-11-29T10:12:52.363Z</updated>
+  <updated>2026-12-28T07:03:20.694Z</updated>
   <id>https://tangshusen.me/</id>
   
   <author>
@@ -17,26 +17,26 @@
   <generator uri="http://hexo.io/">Hexo</generator>
   
   <entry>
-    <title>Streaming VQ召回模型</title>
+    <title>Streaming VQ召回模型与实践经验</title>
     <link href="https://tangshusen.me/2026/11/29/svq/"/>
     <id>https://tangshusen.me/2026/11/29/svq/</id>
     <published>2026-11-29T08:46:19.000Z</published>
-    <updated>2026-11-29T10:12:52.363Z</updated>
+    <updated>2026-12-28T07:03:20.694Z</updated>
     
     <summary type="html">
     
       &lt;center&gt;&lt;br&gt;&lt;img src=&quot;/2026/11/29/svq/cover.png&quot; width=&quot;800&quot; class=&quot;full-image&quot;&gt;&lt;br&gt;&lt;/center&gt;
 
-&lt;p&gt;本文介绍了最近很流行的Streaming VQ召回模型：首先回顾了一下业界常用的几个经典召回模型及其局限性，然后介绍了Streaming VQ的基本原理，最后对各个方法进行了对比。&lt;/p&gt;
+&lt;p&gt;本文介绍了最近很流行的Streaming VQ召回模型：首先回顾了一下业界常用的几个经典召回模型及其局限性，然后介绍了Streaming VQ的基本原理以及和其他方法的比较，最后分享了下实践经验。&lt;/p&gt;
     
     </summary>
     
       <category term="搜广推" scheme="https://tangshusen.me/categories/%E6%90%9C%E5%B9%BF%E6%8E%A8/"/>
     
     
-      <category term="召回" scheme="https://tangshusen.me/tags/%E5%8F%AC%E5%9B%9E/"/>
-    
       <category term="VQ" scheme="https://tangshusen.me/tags/VQ/"/>
+    
+      <category term="召回" scheme="https://tangshusen.me/tags/%E5%8F%AC%E5%9B%9E/"/>
     
   </entry>
   

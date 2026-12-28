@@ -112,13 +112,13 @@
 
 
 
-  <meta name="description" content="本文介绍了最近很流行的Streaming VQ召回模型：首先回顾了一下业界常用的几个经典召回模型及其局限性，然后介绍了Streaming VQ的基本原理，最后对各个方法进行了对比。">
-<meta name="keywords" content="召回,VQ">
+  <meta name="description" content="本文介绍了最近很流行的Streaming VQ召回模型：首先回顾了一下业界常用的几个经典召回模型及其局限性，然后介绍了Streaming VQ的基本原理以及和其他方法的比较，最后分享了下实践经验。">
+<meta name="keywords" content="VQ,召回">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Streaming VQ召回模型">
+<meta property="og:title" content="Streaming VQ召回模型与实践经验">
 <meta property="og:url" content="https://tangshusen.me/2026/11/29/svq/index.html">
 <meta property="og:site_name" content="TangShusen">
-<meta property="og:description" content="本文介绍了最近很流行的Streaming VQ召回模型：首先回顾了一下业界常用的几个经典召回模型及其局限性，然后介绍了Streaming VQ的基本原理，最后对各个方法进行了对比。">
+<meta property="og:description" content="本文介绍了最近很流行的Streaming VQ召回模型：首先回顾了一下业界常用的几个经典召回模型及其局限性，然后介绍了Streaming VQ的基本原理以及和其他方法的比较，最后分享了下实践经验。">
 <meta property="og:locale" content="zh-CN">
 <meta property="og:image" content="https://tangshusen.me/2026/11/29/svq/cover.png">
 <meta property="og:image" content="https://tangshusen.me/2026/11/29/svq/TDM.png">
@@ -126,10 +126,10 @@
 <meta property="og:image" content="https://tangshusen.me/2026/11/29/svq/NANN.png">
 <meta property="og:image" content="https://tangshusen.me/2026/11/29/svq/SVQ.png">
 <meta property="og:image" content="https://tangshusen.me/2026/11/29/svq/comparison.png">
-<meta property="og:updated_time" content="2026-11-29T10:12:52.363Z">
+<meta property="og:updated_time" content="2026-12-28T07:03:20.694Z">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Streaming VQ召回模型">
-<meta name="twitter:description" content="本文介绍了最近很流行的Streaming VQ召回模型：首先回顾了一下业界常用的几个经典召回模型及其局限性，然后介绍了Streaming VQ的基本原理，最后对各个方法进行了对比。">
+<meta name="twitter:title" content="Streaming VQ召回模型与实践经验">
+<meta name="twitter:description" content="本文介绍了最近很流行的Streaming VQ召回模型：首先回顾了一下业界常用的几个经典召回模型及其局限性，然后介绍了Streaming VQ的基本原理以及和其他方法的比较，最后分享了下实践经验。">
 <meta name="twitter:image" content="https://tangshusen.me/2026/11/29/svq/cover.png">
 
 
@@ -149,7 +149,7 @@
   };
 </script>
 
-  <title>Streaming VQ召回模型 | TangShusen</title>
+  <title>Streaming VQ召回模型与实践经验 | TangShusen</title>
   
 
 
@@ -399,7 +399,7 @@
 
         
         
-          <h1 class="post-title" itemprop="name headline">Streaming VQ召回模型
+          <h1 class="post-title" itemprop="name headline">Streaming VQ召回模型与实践经验
               
             
           </h1>
@@ -424,12 +424,24 @@
                 
               
 
-              <time title="创建时间：2026-11-29 16:46:19 / 修改时间：18:12:52" itemprop="dateCreated datePublished" datetime="2026-11-29T16:46:19+08:00">2026-11-29</time>
+              <time title="创建时间：2026-11-29 16:46:19" itemprop="dateCreated datePublished" datetime="2026-11-29T16:46:19+08:00">2026-11-29</time>
             
 
             
               
 
+              
+                
+                <span class="post-meta-divider">|</span>
+                
+
+                <span class="post-meta-item-icon">
+                  <i class="fa fa-calendar-check-o"></i>
+                </span>
+                
+                  <span class="post-meta-item-text">更新于</span>
+                
+                <time title="修改时间：2026-12-28 15:03:20" itemprop="dateModified" datetime="2026-12-28T15:03:20+08:00">2026-12-28</time>
               
             
           </span>
@@ -470,7 +482,7 @@
 
           
           
-             <span id="/2026/11/29/svq/" class="leancloud_visitors" data-flag-title="Streaming VQ召回模型">
+             <span id="/2026/11/29/svq/" class="leancloud_visitors" data-flag-title="Streaming VQ召回模型与实践经验">
                <span class="post-meta-divider">|</span>
                <span class="post-meta-item-icon">
                  <i class="fa fa-eye"></i>
@@ -503,7 +515,7 @@
       
         <center><br><img src="/2026/11/29/svq/cover.png" width="800" class="full-image"><br></center>
 
-<p>本文介绍了最近很流行的Streaming VQ召回模型：首先回顾了一下业界常用的几个经典召回模型及其局限性，然后介绍了Streaming VQ的基本原理，最后对各个方法进行了对比。</p>
+<p>本文介绍了最近很流行的Streaming VQ召回模型：首先回顾了一下业界常用的几个经典召回模型及其局限性，然后介绍了Streaming VQ的基本原理以及和其他方法的比较，最后分享了下实践经验。</p>
 <a id="more"></a>
 <h1 id="经典召回模型回顾"><a href="#经典召回模型回顾" class="headerlink" title="经典召回模型回顾"></a>经典召回模型回顾</h1><h2 id="双塔-HNSW"><a href="#双塔-HNSW" class="headerlink" title="双塔+HNSW"></a>双塔+HNSW</h2><p>双塔（也就是U2I召回）把用户侧和物料侧解耦开，物料侧的表示可以提前算好存下来，在线只需计算用户侧表示，然后用近似最近邻搜索（ANN）搜一下Topk相似的物料就可以了，HNSW（Hierarchical Navigable Small World，核心原理就是分层）作为一种ANN算法，能以极高的召回率快速从海量物品中找出 Top-K 个最相似的向量。“HNSW+双塔”的范式，方法计算负担不大，实现也简单，目前在工业界非常流行。</p>
 <h2 id="TDM树模型"><a href="#TDM树模型" class="headerlink" title="TDM树模型"></a>TDM树模型</h2><p>双塔模型的最大缺点就是用户和物料没做交叉，如果想做交叉的话，复杂度是O(N)，N是物料数往往很大，在线很难抗住；所以阿里提出了树模型TDM，把复杂度降低到O(logN)。具体的，对于一颗二叉树，每个叶子节点对应一个item极其embedding，非叶子节点（虚拟节点，无实际物理含义）可以认为是其子节点的聚类。训练叶子节点embedding时，正负样本的构造和双塔召回一样；当训练非叶子节点时，<strong>当子节点为正样本，则父节点也为正样本，同时采样同层的为负样本</strong>。训练完毕后得到新的节点Embedding，再重新rebuild这颗树。线上serving时，模型从根节点开始遍历，将用户特征和树节点特征送入模型（可以是任意复杂模型）进行交叉打分，从上到下通过beam search直到遍历到叶子结点得到最终的topk结果。SVQ作者认为TDM的前提假设“所有正样本都在同个虚拟节点下”过强，因为建树时聚类都是非个性化的。另外，TDM还有问题是item侧只能用item id（因为虚拟节点只有item embedding，没有其他比如类别、标签这些特征），不利于冷启。关于TDM的讨论可以看这个：<a href="https://zhuanlan.zhihu.com/p/535425154" target="_blank" rel="noopener">三问阿里的TDM召回</a> 总之不是特别优雅。TDM架构如下图所示:</p>
@@ -551,7 +563,7 @@
 <h2 id="Merge-Sort：语义和热度解耦"><a href="#Merge-Sort：语义和热度解耦" class="headerlink" title="Merge Sort：语义和热度解耦"></a>Merge Sort：语义和热度解耦</h2><p>为了进一步去除热度对聚类的影响，SVQ还对item单独引入了一个热度bias。此时，排序分变成<br>$$<br>\mathbf{u}^T Q(\mathbf{v}) + v_{bias}<br>$$<br>上式两项分别是用户和量化后item（即cluster）的分数 和 item 自身热度bias项。</p>
 <p>这样改动之后，聚类的效果更好，并且<strong>这一项能让在同一个索引内部的物料，也有个东西来凑活排排序</strong>。</p>
 <p>由于同一 cluster 内所有物品共享第一项打分，论文设计了一个在多个cluster的候选队列之间进行merge sort的过程：每个队内按热度 bias 项进行排序，每次取所有队首用总分进行排序（组成一个最大堆）。这样就可以实现<strong>精简索引的输出规模</strong>，而不是必须输出一个cluster的所有物品（这个量级可能很大）。</p>
-<h1 id="对比"><a href="#对比" class="headerlink" title="对比"></a>对比</h1><center><br><img src="/2026/11/29/svq/comparison.png" width="800" class="full-image"><br></center>
+<h2 id="对比"><a href="#对比" class="headerlink" title="对比"></a>对比</h2><center><br><img src="/2026/11/29/svq/comparison.png" width="800" class="full-image"><br></center>
 
 <ul>
 <li><strong>推荐导向</strong>：这个指标的意思是说，索引在建立的过程中是不是和目标相关。由于HNSW是完全取决于表征embedding的，所以它和二向箔都不是推荐导向，DR类似，也不是。TDM在训练非叶子结点的时候设计具体任务的loss，所以它是。SVQ索引embedding直接受到loss影响，所以也是。</li>
@@ -561,6 +573,14 @@
 <li><strong>承载候选限制</strong>：这是指使用相应方法，单机能存储多少候选。HNSW中要存储的元数据比较复杂，所以大概到1.7亿就上不去了。DR相对来说简单点，假如有三层，那么三个数字表示一批候选，但DR中允许多个path表示同一个item，所以这里设置是几，就要翻几倍。SVQ的存储方案最简单，一个cluster ID就直接对应一批item ID，所以SVQ能承载的候选量最大。</li>
 <li><strong>计算触达数</strong>：就是排序阶段，要计算多少结果。</li>
 <li><strong>可承载排序模型</strong>：在排序模型上，TDM，二向箔，SVQ可以使用复杂模型。这里DR是有点特别的，它的索引模型是个复杂模型，然而排序模型又变成双塔了，有点头重脚轻。</li>
+</ul>
+<h1 id="实践经验"><a href="#实践经验" class="headerlink" title="实践经验"></a>实践经验</h1><p><strong>1. 联合训练不意味着所有参数共享</strong></p>
+<p>虽然索引和排序联合训练了，但参数（至少dense参数）一般不能共享。原论文也只是底层 Embedding 共享，上层dense解耦。如果完全共享的话，可能会出现某个优化提升了排序能力，但召回能力却下降的跷跷板现象。<br>原因：索引需要保持向量空间的几何结构，而排序需要学习复杂的非线性交互，两者对表示空间的要求可能冲突。</p>
+<p><strong>2. 码本均衡问题</strong></p>
+<p>为了提升码本均衡性，除论文中提到的方法外，还可以考虑采用 <strong>大簇惩罚</strong> 和 <strong>死码重置</strong> 。</p>
+<ul>
+<li>大簇惩罚：如果归到某簇的item比例超过了平均水平的 n 倍（例如假设码本大小为10000，n=5，那阈值就是 0.05%），施加惩罚。</li>
+<li>死码重置：如果某个簇连续 x 步未被更新，那就进行重置。为了覆盖现有码本难以表示的 item，可考虑从近期候选item中选出与当前质心距离最大的item向量作为新的质心。<br>不过，当物料规模较小（比如一些小行业）时，可能会出现新码还没稳定就反复被重置。建议先看每步有效分配数/码本规模，再看分簇计数分位数、重置后的存活曲线。 若大量新码刚过保护期就死亡，可考虑降低重置强度或缩码本；若少数大簇垄断候选且尾簇长期无人命中，再做惩罚和重置。</li>
 </ul>
 <h1 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h1><ul>
 <li>原始论文：<a href="https://arxiv.org/pdf/2501.08695" target="_blank" rel="noopener">Real-time Indexing for Large-scale Recommendation by Streaming Vector Quantization Retriever</a></li>
@@ -622,9 +642,9 @@
       
         <div class="post-tags">
           
-            <a href="/tags/召回/" rel="tag"># 召回</a>
-          
             <a href="/tags/VQ/" rel="tag"># VQ</a>
+          
+            <a href="/tags/召回/" rel="tag"># 召回</a>
           
         </div>
       
@@ -932,7 +952,7 @@
             
 
             
-              <div class="post-toc-content"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#经典召回模型回顾"><span class="nav-text">经典召回模型回顾</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#双塔-HNSW"><span class="nav-text">双塔+HNSW</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#TDM树模型"><span class="nav-text">TDM树模型</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#DR"><span class="nav-text">DR</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#NANN二向箔"><span class="nav-text">NANN二向箔</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#总结与局限"><span class="nav-text">总结与局限</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#Streaming-VQ"><span class="nav-text">Streaming VQ</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#基本原理"><span class="nav-text">基本原理</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#即时性"><span class="nav-text">即时性</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#可修复性：Item-First-原则"><span class="nav-text">可修复性：Item First 原则</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#平衡性"><span class="nav-text">平衡性</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Merge-Sort：语义和热度解耦"><span class="nav-text">Merge Sort：语义和热度解耦</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#对比"><span class="nav-text">对比</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#参考"><span class="nav-text">参考</span></a></li></ol></div>
+              <div class="post-toc-content"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#经典召回模型回顾"><span class="nav-text">经典召回模型回顾</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#双塔-HNSW"><span class="nav-text">双塔+HNSW</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#TDM树模型"><span class="nav-text">TDM树模型</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#DR"><span class="nav-text">DR</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#NANN二向箔"><span class="nav-text">NANN二向箔</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#总结与局限"><span class="nav-text">总结与局限</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#Streaming-VQ"><span class="nav-text">Streaming VQ</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#基本原理"><span class="nav-text">基本原理</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#即时性"><span class="nav-text">即时性</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#可修复性：Item-First-原则"><span class="nav-text">可修复性：Item First 原则</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#平衡性"><span class="nav-text">平衡性</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Merge-Sort：语义和热度解耦"><span class="nav-text">Merge Sort：语义和热度解耦</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#对比"><span class="nav-text">对比</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#实践经验"><span class="nav-text">实践经验</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#参考"><span class="nav-text">参考</span></a></li></ol></div>
             
 
           </div>
