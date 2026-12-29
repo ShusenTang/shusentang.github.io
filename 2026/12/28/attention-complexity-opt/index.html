@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+
+<html class="theme-next mist use-motion" lang="zh-CN">
+<head><meta name="generator" content="Hexo 3.9.0">
+  <meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+
+
+
+
+
+
+
+
+
+
+
+
+<meta http-equiv="Cache-Control" content="no-transform">
+<meta http-equiv="Cache-Control" content="no-siteapp">
+
+
+
+  <meta name="google-site-verification" content="UM_oWjkmpNS4sC6N8fDEsgSTPTOong_3Muz7XL_l-bQ">
+
+
+
+
+
+
+
+
+  <meta name="baidu-site-verification" content="NntzqnjuUs">
+
+
+
+
+
+
+
+
+
+
+
+
+
+<link href="/lib/font-awesome/css/font-awesome.min.css?v=4.6.2" rel="stylesheet" type="text/css">
+
+<link href="/css/main.css?v=6.5.0" rel="stylesheet" type="text/css">
+
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/my_apple-touch-icon-next.jpg?v=6.5.0">
+
+
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/my_favicon-32x32.jpg?v=6.5.0">
+
+
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/my_favicon-16x16.jpg?v=6.5.0">
+
+
+  <link rel="mask-icon" href="/images/my_logo.jpg?v=6.5.0" color="#222">
+
+
+
+
+
+
+
+
+
+<script type="text/javascript" id="hexo.configurations">
+  var NexT = window.NexT || {};
+  var CONFIG = {
+    root: '/',
+    scheme: 'Mist',
+    version: '6.5.0',
+    sidebar: {"position":"left","display":"always","offset":12,"b2t":false,"scrollpercent":false,"onmobile":true},
+    fancybox: false,
+    fastclick: false,
+    lazyload: false,
+    tabs: true,
+    motion: {"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},
+    algolia: {
+      applicationID: '',
+      apiKey: '',
+      indexName: '',
+      hits: {"per_page":10},
+      labels: {"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}
+    }
+  };
+</script>
+
+
+  
+
+
+
+
+  <meta name="description" content="标准 Transformer 中的 Self-Attention 的复杂度是 $O(L^2)$，L为序列长度，对于序列很长时复杂度变得难以接受，需要优化。分为两大类：算法优化（通常会改变计算结果，是一种近似）和工程优化（理论上保持结果不变，通过工程优化加速）。">
+<meta name="keywords" content="Attention">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Attention性能优化">
+<meta property="og:url" content="https://tangshusen.me/2026/12/28/attention-complexity-opt/index.html">
+<meta property="og:site_name" content="TangShusen">
+<meta property="og:description" content="标准 Transformer 中的 Self-Attention 的复杂度是 $O(L^2)$，L为序列长度，对于序列很长时复杂度变得难以接受，需要优化。分为两大类：算法优化（通常会改变计算结果，是一种近似）和工程优化（理论上保持结果不变，通过工程优化加速）。">
+<meta property="og:locale" content="zh-CN">
+<meta property="og:image" content="https://tangshusen.me/2026/12/28/attention-complexity-opt/sparse_attention.png">
+<meta property="og:image" content="https://tangshusen.me/2026/12/28/attention-complexity-opt/linear.png">
+<meta property="og:image" content="https://tangshusen.me/2026/12/28/attention-complexity-opt/mha.png">
+<meta property="og:image" content="https://tangshusen.me/2026/12/28/attention-complexity-opt/flash.png">
+<meta property="og:updated_time" content="2026-12-29T08:29:16.141Z">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Attention性能优化">
+<meta name="twitter:description" content="标准 Transformer 中的 Self-Attention 的复杂度是 $O(L^2)$，L为序列长度，对于序列很长时复杂度变得难以接受，需要优化。分为两大类：算法优化（通常会改变计算结果，是一种近似）和工程优化（理论上保持结果不变，通过工程优化加速）。">
+<meta name="twitter:image" content="https://tangshusen.me/2026/12/28/attention-complexity-opt/sparse_attention.png">
+
+
+
+  <link rel="alternate" href="/atom.xml" title="TangShusen" type="application/atom+xml">
+
+
+
+
+  <link rel="canonical" href="https://tangshusen.me/2026/12/28/attention-complexity-opt/">
+
+
+
+<script type="text/javascript" id="page.configurations">
+  CONFIG.page = {
+    sidebar: "",
+  };
+</script>
+
+  <title>Attention性能优化 | TangShusen</title>
+  
+
+
+
+
+
+
+
+
+
+
+
+  <noscript>
+  <style type="text/css">
+    .use-motion .motion-element,
+    .use-motion .brand,
+    .use-motion .menu-item,
+    .sidebar-inner,
+    .use-motion .post-block,
+    .use-motion .pagination,
+    .use-motion .comments,
+    .use-motion .post-header,
+    .use-motion .post-body,
+    .use-motion .collection-title { opacity: initial; }
+
+    .use-motion .logo,
+    .use-motion .site-title,
+    .use-motion .site-subtitle {
+      opacity: initial;
+      top: initial;
+    }
+
+    .use-motion {
+      .logo-line-before i { left: initial; }
+      .logo-line-after i { right: initial; }
+    }
+  </style>
+</noscript>
+
+</head>
+
+<body itemscope="" itemtype="http://schema.org/WebPage" lang="zh-CN">
+
+  
+  
+    
+  
+
+  <div class="container sidebar-position-left page-post-detail">
+    <div class="headband"></div>
+
+    <header id="header" class="header" itemscope="" itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-wrapper">
+  <div class="site-meta ">
+    
+
+    <div class="custom-logo-site-title">
+      <a href="/" class="brand" rel="start">
+        <span class="logo-line-before"><i></i></span>
+        <span class="site-title">TangShusen</span>
+        <span class="logo-line-after"><i></i></span>
+      </a>
+    </div>
+    
+  </div>
+
+  <div class="site-nav-toggle">
+    <button aria-label="切换导航栏">
+      <span class="btn-bar"></span>
+      <span class="btn-bar"></span>
+      <span class="btn-bar"></span>
+    </button>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  
+    <ul id="menu" class="menu">
+      
+        
+        
+        
+          
+          <li class="menu-item menu-item-home">
+
+    
+    
+    
+      
+    
+
+    
+
+    <a href="/" rel="section"><i class="menu-item-icon fa fa-fw fa-home"></i> <br>首页</a>
+
+  </li>
+        
+        
+        
+          
+          <li class="menu-item menu-item-tags">
+
+    
+    
+    
+      
+    
+
+    
+
+    <a href="/tags/" rel="section"><i class="menu-item-icon fa fa-fw fa-tags"></i> <br>标签</a>
+
+  </li>
+        
+        
+        
+          
+          <li class="menu-item menu-item-categories">
+
+    
+    
+    
+      
+    
+
+    
+
+    <a href="/categories/" rel="section"><i class="menu-item-icon fa fa-fw fa-th"></i> <br>分类</a>
+
+  </li>
+        
+        
+        
+          
+          <li class="menu-item menu-item-archives">
+
+    
+    
+    
+      
+    
+
+    
+
+    <a href="/archives/" rel="section"><i class="menu-item-icon fa fa-fw fa-archive"></i> <br>归档</a>
+
+  </li>
+        
+        
+        
+          
+          <li class="menu-item menu-item-about">
+
+    
+    
+    
+      
+    
+
+    
+
+    <a href="/about/" rel="section"><i class="menu-item-icon fa fa-fw fa-user"></i> <br>关于</a>
+
+  </li>
+        
+        
+        
+          
+          <li class="menu-item menu-item-findjob">
+
+    
+    
+    
+      
+    
+
+    
+
+    <a href="/findJob/" rel="section"><i class="menu-item-icon fa fa-fw fa-info"></i> <br>内推</a>
+
+  </li>
+
+      
+      
+    </ul>
+  
+
+  
+    
+
+  
+
+  
+</nav>
+
+
+
+  
+
+
+
+</div>
+    </header>
+
+    
+
+
+    <main id="main" class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+          <div id="content" class="content">
+            
+
+  <div id="posts" class="posts-expand">
+    
+
+  
+
+  
+  
+  
+
+  
+
+  <article class="post post-type-normal" itemscope="" itemtype="http://schema.org/Article">
+  
+  
+  
+  <div class="post-block">
+    <link itemprop="mainEntityOfPage" href="https://tangshusen.me/2026/12/28/attention-complexity-opt/">
+
+    <span hidden itemprop="author" itemscope="" itemtype="http://schema.org/Person">
+      <meta itemprop="name" content="TangShusen">
+      <meta itemprop="description" content="">
+      <meta itemprop="image" content="/assets/header.jpg">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope="" itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="TangShusen">
+    </span>
+
+    
+      <header class="post-header">
+
+        
+        
+          <h1 class="post-title" itemprop="name headline">Attention性能优化
+              
+            
+          </h1>
+        
+
+        <div class="post-meta">
+          <span class="post-time">
+
+            
+            
+            
+
+            
+              <span class="post-meta-item-icon">
+                <i class="fa fa-calendar-o"></i>
+              </span>
+              
+                <span class="post-meta-item-text">发表于</span>
+              
+
+              
+                
+              
+
+              <time title="创建时间：2026-12-28 15:54:20" itemprop="dateCreated datePublished" datetime="2026-12-28T15:54:20+08:00">2026-12-28</time>
+            
+
+            
+              
+
+              
+                
+                <span class="post-meta-divider">|</span>
+                
+
+                <span class="post-meta-item-icon">
+                  <i class="fa fa-calendar-check-o"></i>
+                </span>
+                
+                  <span class="post-meta-item-text">更新于</span>
+                
+                <time title="修改时间：2026-12-29 16:29:16" itemprop="dateModified" datetime="2026-12-29T16:29:16+08:00">2026-12-29</time>
+              
+            
+          </span>
+
+          
+            <span class="post-category">
+            
+              <span class="post-meta-divider">|</span>
+            
+              <span class="post-meta-item-icon">
+                <i class="fa fa-folder-o"></i>
+              </span>
+              
+                <span class="post-meta-item-text">分类于</span>
+              
+              
+                <span itemprop="about" itemscope="" itemtype="http://schema.org/Thing"><a href="/categories/LLM/" itemprop="url" rel="index"><span itemprop="name">LLM</span></a></span>
+
+                
+                
+              
+            </span>
+          
+
+          
+            
+              <span class="post-comments-count">
+                <span class="post-meta-divider">|</span>
+                <span class="post-meta-item-icon">
+                  <i class="fa fa-comment-o"></i>
+                </span>
+                <a href="/2026/12/28/attention-complexity-opt/#comments" itemprop="discussionUrl">
+                  <span class="post-meta-item-text">评论数：</span> <span class="post-comments-count valine-comment-count" data-xid="/2026/12/28/attention-complexity-opt/" itemprop="commentCount"></span>
+                </a>
+              </span>
+            
+          
+
+          
+          
+             <span id="/2026/12/28/attention-complexity-opt/" class="leancloud_visitors" data-flag-title="Attention性能优化">
+               <span class="post-meta-divider">|</span>
+               <span class="post-meta-item-icon">
+                 <i class="fa fa-eye"></i>
+               </span>
+               
+                 <span class="post-meta-item-text">阅读次数：</span>
+               
+                 <span class="leancloud-visitors-count"></span>
+             </span>
+          
+
+          
+
+          
+
+          
+
+        </div>
+      </header>
+    
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+
+      
+      
+
+      
+        <p>标准 Transformer 中的 Self-Attention 的复杂度是 $O(L^2)$，L为序列长度，对于序列很长时复杂度变得难以接受，需要优化。分为两大类：<strong>算法优化</strong>（通常会改变计算结果，是一种近似）和<strong>工程优化</strong>（理论上保持结果不变，通过工程优化加速）。</p>
+<a id="more"></a>
+<h1 id="算法优化（用精度换效率）"><a href="#算法优化（用精度换效率）" class="headerlink" title="算法优化（用精度换效率）"></a>算法优化（用精度换效率）</h1><h2 id="稀疏注意力：只关注部分Token"><a href="#稀疏注意力：只关注部分Token" class="headerlink" title="稀疏注意力：只关注部分Token"></a>稀疏注意力：只关注部分Token</h2><blockquote>
+<p><a href="https://papers.cool/arxiv/1904.10509" target="_blank" rel="noopener">Generating Long Sequences with Sparse Transformers</a></p>
+</blockquote>
+<p>核心思想是让每个 token 只关注一部分其他 token，而非全部，从而将复杂度从 $O(L^2)$ 降至 $O(L\log(L))$ 甚至 $O(L)$。</p>
+<p>sparse attention 与传统 self-attention（称为 dense attention） 的区别在于：</p>
+<ul>
+<li>dense attention：每个 token 之间两两计算 attention， $O(L^2)$ </li>
+<li>sparse attention：每个 token 只与其他 token 的一个子集计算 attention，复杂度  $O(L\log(L))$。具体来说，sparse attention 除了相对距离不超过 k（局部紧密相关）以及相对距离为 k，2k，3k…（远程稀疏相关）的 token，其他所有 token 的注意力都设为 0，如下图所示：</li>
+</ul>
+<center><br><img src="/2026/12/28/attention-complexity-opt/sparse_attention.png" width="600" class="full-image"><br></center>
+
+<blockquote>
+<p>图片来源：<a href="https://spaces.ac.cn/archives/6853" target="_blank" rel="noopener">为节约而生：从标准Attention到稀疏Attention —— 科学空间</a></p>
+</blockquote>
+<p>使用 sparse attention 的好处主要有以下两点：</p>
+<ol>
+<li><strong>减少注意力层的计算复杂度</strong>，节约显存和耗时，从而能够处理更长的输入序列（GPT-3 上下文长度扩展至 <strong>2048</strong>）。</li>
+<li><strong>具有“局部紧密相关和远程稀疏相关”的特性</strong>，对于距离较近的上下文关注更多，对于距离较远的上下文关注较少。</li>
+</ol>
+<p><strong>PyTorch 原生高效实现</strong></p>
+<p>PyTorch 较新版本引入的  <code>torch.nn.attention.flex_attention</code> 允许通过一个评分函数（score_mod） 来定义任意的注意力模式，并且结合<code>torch.compile</code>能够生成优化的内核，在<strong>不实际分配完整 N×N 注意力矩阵</strong>的情况下进行计算，从而获得真正的效率提升。<br>以下是使用 <code>flex_attention</code> 实现滑动窗口注意力的概念性示例：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"></span><br><span class="line"><span class="keyword">import</span> torch</span><br><span class="line"><span class="keyword">from</span> torch.nn.attention.flex_attention <span class="keyword">import</span> flex_attention, create_block_mask</span><br><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">sliding_window_score_mod</span><span class="params">(score, b, h, q_idx, kv_idx)</span>:</span></span><br><span class="line">    <span class="string">"""评分修改函数：只保留滑动窗口内的连接。"""</span></span><br><span class="line">    window_size = <span class="number">64</span></span><br><span class="line">    <span class="comment"># 条件：key 的索引在 query 索引的窗口范围内</span></span><br><span class="line">    <span class="keyword">return</span> score.masked_fill(</span><br><span class="line">        (kv_idx &lt; q_idx - window_size // <span class="number">2</span>) | (kv_idx &gt; q_idx + window_size // <span class="number">2</span>),</span><br><span class="line">        float(<span class="string">'-inf'</span>)</span><br><span class="line">    )</span><br><span class="line">实际使用时，flex_attention 会利用此函数生成高效的计算路径</span><br><span class="line">output = flex_attention(q, k, v, score_mod=sliding_window_score_mod)</span><br></pre></td></tr></table></figure>
+<p>这种方法将稀疏模式的定义与底层高效实现解耦，是 PyTorch 中进行自定义高效注意力的推荐方法。</p>
+<h2 id="线性注意力：去掉Softmax"><a href="#线性注意力：去掉Softmax" class="headerlink" title="线性注意力：去掉Softmax"></a>线性注意力：去掉Softmax</h2><blockquote>
+<p><a href="https://arxiv.org/pdf/2006.16236" target="_blank" rel="noopener">Transformers are RNNs: Fast Autoregressive Transformers with Linear Attention</a></p>
+</blockquote>
+<p>核心思想：通过数学变换（如核函数近似）将会导致二次复杂度的 softmax 计算重构为线性计算，将复杂度降至  $O(L)$。</p>
+<p>Linear Attention与原始 Full Attention主要不同点：</p>
+<ul>
+<li>Linear Attention去掉了softmax计算；</li>
+<li>因果Attention由一个因果Mask矩阵乘法运算转变成了递推运算，类似RNN。</li>
+</ul>
+<p>由于线性注意力计算效率较高，目前在一些主流LLM模型（如Qwen、Kimi等）都有应用，一般和Full Attention混用，平衡效果和性能。</p>
+<h3 id="Softmax带来的问题"><a href="#Softmax带来的问题" class="headerlink" title="Softmax带来的问题"></a>Softmax带来的问题</h3><p>回顾一下标准Scaled-Dot Attention，形式为<br>$$<br>\text{Attention}(Q,K,V)= \text{softmax}(\frac{QK^T}{\sqrt{d_k}})V<br>$$<br>这里的 $Q \in \mathbf{R}^{L \times d_k}, K \in \mathbf{R}^{L \times d_k}, V \in \mathbf{R}^{L \times d_v}$，$QK^T$ 这一步我们会得到一个 $L \times L$ 的矩阵，这一步决定了Attention复杂度为二次复杂度。如果我们不考虑缩放因子（因为可以提前在Q或者K中除掉），且没有Softmax，那么就变成了三个矩阵连乘 $QK^TV$ ，根据矩阵乘法的结合律，可以先计算 $K^TV$  得到一个 $d_k \times d_v$ 的矩阵，由于 d 相比 L 一般是很小的可以忽略，这一步的复杂度近似为 $O(L)$，然后再用 Q 左乘这个矩阵，最终复杂度还是线性复杂度 $O(L)$。也就是说，<strong>去掉Softmax的Attention的复杂度可以降到最理想的线性复杂度。</strong></p>
+<center><br><img src="/2026/12/28/attention-complexity-opt/linear.png" width="600" class="full-image"><br></center>
+
+<h3 id="线性注意力的基本形式"><a href="#线性注意力的基本形式" class="headerlink" title="线性注意力的基本形式"></a>线性注意力的基本形式</h3><p>Transformers are RNNs（2020年）提出了一种替换softmax的方法。先把原始Attention写成单个输出元素的表达式（不考虑缩放因子）：</p>
+<p>$$<br>Attention(\boldsymbol{Q},\boldsymbol{K},\boldsymbol{V})_i = \frac{\sum\limits_{j=1}^L e^{\boldsymbol{q}_i^{\top}\boldsymbol{k}_j}\boldsymbol{v}_j}{\sum\limits_{j=1}^L e^{\boldsymbol{q}_i^{\top}\boldsymbol{k}_j}}<br>$$<br>所以可以看做原始Attention就是先算 q 和每个 k 的相似度 $e^{\boldsymbol{q}_i^{\top}\boldsymbol{k}_j}$ ，再把相似度作为权重对 v 作加权平均，写成一般化定义：<br>$$<br>Attention(\boldsymbol{Q},\boldsymbol{K},\boldsymbol{V})_i = \frac{\sum\limits_{j=1}^L \text{sim}(\boldsymbol{q}_i, \boldsymbol{k}_j)\boldsymbol{v}_j}{\sum\limits_{j=1}^L \text{sim}(\boldsymbol{q}_i, \boldsymbol{k}_j)}<br>$$<br>为了保证注意力特性，上式要求 $\text{sim}(\boldsymbol{q}_i, \boldsymbol{k}_j)\geq 0$ 。为了能够先计算 k 和 v ，再用 q 进行左乘以实现线性复杂度，上式需要把相似度函数进行拆分：<br>$$<br>\text{sim}(\boldsymbol{q}_i, \boldsymbol{k}_j) = \phi(\boldsymbol{q}_i)^{\top} \varphi(\boldsymbol{k}_j)<br>$$<br>其中 $\phi(\cdot),\varphi(\cdot)$ 是值域非负的核函数（激活函数）。论文 Transformers are RNNs 选择的是 $\phi(\cdot) = \varphi(\cdot) = elu(x)+1$ 。</p>
+<p>苏神在<a href="https://spaces.ac.cn/archives/7546" target="_blank" rel="noopener">线性Attention的探索</a>还提出一种更接近原始softmax的核函数选择，由泰勒展开有<br>$$<br>e^{\boldsymbol{q}_i^{\top}\boldsymbol{k}_j} \approx 1 + \boldsymbol{q}_i^{\top}\boldsymbol{k}_j<br>$$<br>如果 q 和 k 都做了归一化，那么二者内积就大于 -1，上式大于0，满足相似度要求，即<br>$$<br>\text{sim}(\boldsymbol{q}_i, \boldsymbol{k}_j) = 1 + \left( \frac{\boldsymbol{q}_i}{\Vert \boldsymbol{q}_i\Vert}\right)^{\top}\left(\frac{\boldsymbol{k}_j}{\Vert \boldsymbol{k}_j\Vert}\right)<br>$$<br>理论上这个形式更加接近原始的softmax Attention。</p>
+<h3 id="RNN形态"><a href="#RNN形态" class="headerlink" title="RNN形态"></a>RNN形态</h3><p>在decoder-only的架构中，使用的是Casual Attention，也就是第 t 个输出只会感知 t 之前的序列。此时，如果不考虑核函数（这不影响推导），有<br>$$<br>\boldsymbol{o}_t = \sum_{j=1}^t \boldsymbol{v}_j (\boldsymbol{k}_j^{\top} \boldsymbol{q}_t) = \sum_{j=1}^t (\boldsymbol{v}_j \boldsymbol{k}_j^{\top}) \boldsymbol{q}_t = \left(\sum_{j=1}^t \boldsymbol{v}_j \boldsymbol{k}_j^{\top}\right) \boldsymbol{q}_t<br>$$<br>记括号部分为 $\boldsymbol{S}_t$ ，那么可以写成递推形式：<br>$$<br>\boldsymbol{o}_t = \boldsymbol{S}_t \boldsymbol{q}_t, \qquad \boldsymbol{S}_t = \boldsymbol{S}_{t-1} + \boldsymbol{v}_t \boldsymbol{k}_t^{\top}<br>$$<br>由此可见，Causal线性Attention可以看成一个以 $\boldsymbol{S}_t$ 为 State 的RNN，这也是论文 Transformers are RNNs 标题的由来。</p>
+<p>参考RNN的一些改进（比如LSTM引入Gate，加入遗忘机制等），线性Attention也有一系列改进工作，如DeltaNet，Mambda等。</p>
+<h2 id="紧凑注意力：减少KV-Cache开销"><a href="#紧凑注意力：减少KV-Cache开销" class="headerlink" title="紧凑注意力：减少KV Cache开销"></a>紧凑注意力：减少KV Cache开销</h2><p>目前主流的自回归LLM使用的是Causal Attention，在token by token递归生成时，新预测出来的第 t+1 个token，并不会影响到已经算好的 $\boldsymbol{k}_{\leq t} ,\boldsymbol{v}_{\leq t}$ ，因此这部分结果我们可以缓存下来供后续生成调用，避免不必要的重复计算，这就是所谓的KV Cache。</p>
+<p>当上下文很长时，这个KV Cache会很大，以至于单卡甚至单机放不下，那就需要进行多卡甚至多机通信，拉慢整体推理速度。下文的MQA、GQA、MLA，都是围绕“<strong>如何减少KV Cache存储开销的同时尽可能地保证效果</strong>”这个问题发展而来的。</p>
+<ul>
+<li><strong>MQA (Multi-Query Attention)</strong>：所有注意力头共享同一组 Key 和 Value 投影，大幅减少 KV cache。</li>
+<li><strong>GQA (Grouped-Query Attention)</strong>：折中方案，将注意力头分组，每组共享一组 Key 和 Value，在效率和效果间取得平衡。</li>
+<li><strong>MLA (Multi-head Latent Attention)</strong>：由 DeepSeek V2提出，将 Key 和 Value 投影到一个低维的潜在向量空间进行缓存，实现了极致的压缩率。</li>
+</ul>
+<center><br><img src="/2026/12/28/attention-complexity-opt/mha.png" width="800" class="full-image"><br></center>
+
+<blockquote>
+<p>图片来源：<a href="https://arxiv.org/abs/2405.04434" target="_blank" rel="noopener">DeepSeek-V2</a></p>
+</blockquote>
+<h3 id="MQA：所有头共享KV"><a href="#MQA：所有头共享KV" class="headerlink" title="MQA：所有头共享KV"></a>MQA：所有头共享KV</h3><p>MQA，即“<strong>M</strong>ulti-<strong>Q</strong>uery <strong>A</strong>ttention”，直接让所有 Head 共享同一个K、V，这样的话KV Cache直接减少 1/h ，h是头数。效果方面，目前看来大部分任务的损失都比较有限，共享了 KV 将会导致Attention的参数量减少了将近一半，而为了模型总参数量的不变，通常会相应地增大FFN/GLU的规模，这也能弥补一部分效果损失。</p>
+<h3 id="GQA：分组共享，折中方案"><a href="#GQA：分组共享，折中方案" class="headerlink" title="GQA：分组共享，折中方案"></a>GQA：分组共享，折中方案</h3><p>相比MQA将所有头共享一个KV可能带来的效果损失，GQA（<strong>G</strong>rouped-<strong>Q</strong>uery <strong>A</strong>ttention）则是标准MHA与MQA之间的过渡版本。GQA 将所有Head分为g个组（g可以整除h，当 g=h 时就是MHA，g=1 时就是MQA），每组共享KV。GQA虽然压缩率比如MQA，但效果更有保证，使用更广泛一些。</p>
+<h3 id="MLA：低秩压缩"><a href="#MLA：低秩压缩" class="headerlink" title="MLA：低秩压缩"></a>MLA：低秩压缩</h3><p>MLA（<strong>M</strong>ulti-head <strong>L</strong>atent <strong>A</strong>ttention）由<a href="https://arxiv.org/abs/2405.04434" target="_blank" rel="noopener">DeepSeek-V2</a> 提出，其主要思路是采用低秩投影来压缩KV。</p>
+<p>MLA 先用下投影把输入（这里用 h 表示） 压缩一个低维潜变量 c 并缓存它：</p>
+<p>$$<br>c_j^{KV}=W^{DKV}h_j,\qquad c_j^{KV}\in \mathbb{R}^{d_c}.<br>$$</p>
+<p>这里 $d_c$ 是 KV 压缩维度，注意这里的 c 是多头共享的。</p>
+<p>然后再解压：每个头用自己的上投影，从同一个潜变量中生成 Key 和 Value：</p>
+<p>$$<br>k_{j,i}^{C}=W_i^{UK}c_j^{KV},\qquad v_{j,i}=W_i^{UV}c_j^{KV}.<br>$$</p>
+<p>这里有两层共享：不同头共享同一个潜变量，Key 和 Value 也来自同一个潜变量。但各头的上投影不同（上述公式下标 i 表示第 i 个头），所以它们的 Key 和 Value <strong>不相同</strong>。这正是 MLA 和 MQA 的区别：<strong>MQA 共享并缓存的是投影后的 K、V；而MLA 共享的是生成 K、V 的输入（压缩后的 c） 。</strong></p>
+<blockquote>
+<p>值得一提的是，虽然缓存的是 c 而不是KV，如果不考虑位置编码，由于计算K使用的上投影矩阵 $W^{UK}$ 可以被吸收进计算Q的 $W^Q$ ，计算V使用的 $W^{UV}$ 可以被吸收进注意力最终输出的映射矩阵 $W^O$，所以效果和缓存KV是一样的。  </p>
+</blockquote>
+<p><strong>训练</strong><br>训练阶段由于要处理所有Token，此时流程和标准MHA差别不大，只是有压缩和解压缩的过程。流程如下：</p>
+<ul>
+<li>压缩：把输入压缩成 c 用于计算KV，类似的，也会再把输入压缩用于Q的计算（为了节约训练参数）</li>
+<li>解压：用上投影恢复KV，以及Q</li>
+<li>注意力计算</li>
+</ul>
+<p><strong>推理</strong><br>在推理阶段（自回归生成），我们每次只处理一个新 token，并要用到之前所有 token 的缓存。流程如下：</p>
+<ul>
+<li>压缩并缓存：对于一个新Token，先对输入压缩成 c 并缓存</li>
+<li>解压：计算得到当前query对应的Q，再对历史所有token根据缓存的 c 恢复成 KV</li>
+<li>注意力计算：用当前的Q以及历史的KV，计算注意力输出</li>
+</ul>
+<p><strong>RoPE与缓存的冲突</strong></p>
+<p>前面提到，MLA在做KV缓存的时候依赖将计算K使用的上投影矩阵 $W^{UK}$ 吸收进计算Q的 $W^Q$ ，但如果考虑RoPE的话，这一步就没法实现了：</p>
+<p>$$<br>q_i = R_i  W^{Q} c_i^{Q}, \quad k_i = R_i W^{UK} c_i^{KV} \\<br>q_t^{\top}  k_i = (R_t  W^{Q} c_t^{Q})^{\top} (R_i W^{UK} c_i^{KV}) = {c_t^{Q}}^{\top} {W^{Q}}^{\top} R_{t-i}^{\top} W^{UK} c_i^{KV}<br>$$</p>
+<p>其中 R 为旋转位置编码矩阵（满足 $R_{t}^{\top} R_{i} = R_{t-i}^{\top}$），由于<strong>矩阵乘法不满足交换律</strong>，旋转矩阵的存在让结果中的 ${W^{Q}}^{\top} R_{t-i}^{\top} W^{UK}$ 没法将 $W^Q$ 和 $W^{UK}$ 吸收成一个矩阵。</p>
+<p>要怎么办呢？Deepseek采用了一个把RoPE解耦出来的办法：把 Q 和 K 各自拆成内容与位置两部分，内容不做旋转，保留矩阵吸收，位置单独做 RoPE。具体的，为每个头的Q、K新增 $d_r$ 个维度用来添加RoPE，这部分是由原始输入乘上旋转矩阵得到的，其中 K 新增的部分每个Head共享（在推理时缓存）。此时，MLA推理时需要<strong>缓存的就是内容潜变量 c 和 位置 K，均是多头共享的</strong>。</p>
+<h1 id="工程优化（极致榨取硬件性能）"><a href="#工程优化（极致榨取硬件性能）" class="headerlink" title="工程优化（极致榨取硬件性能）"></a>工程优化（极致榨取硬件性能）</h1><h2 id="KV-Cache：用空间换时间"><a href="#KV-Cache：用空间换时间" class="headerlink" title="KV Cache：用空间换时间"></a>KV Cache：用空间换时间</h2><p>目前主流的自回归LLM，在token by token递归生成时，新预测出来的第 t+1 个token，并不会影响到已经算好的 $\boldsymbol{k}_{\leq t} ,\boldsymbol{v}_{\leq t}$ ，因此这部分结果我们可以缓存下来供后续生成调用，避免不必要的重复计算，这就是所谓的KV Cache，用空间换时间。</p>
+<h2 id="PagedAttention：高效显存管理"><a href="#PagedAttention：高效显存管理" class="headerlink" title="PagedAttention：高效显存管理"></a>PagedAttention：高效显存管理</h2><p>PagedAttention 的提出是为了解决KV Cache带来的显存碎片利用率低的问题，该问题的主要原因在于将 KV Cache 存储在连续的显存空间中，会导致：</p>
+<ol>
+<li>碎片：由于 KV Cache 占用的显存大小随着 seq_len 动态变化，所以对于每个请求都需要预留 max_seq_len 对应的显存大小给 KV Cache。预留的这部分显存在请求的整个生命周期都被保留，未被使用的部分无法被其他请求利用，存在浪费；不同 max_seq_len 也导致显存碎片化严重。</li>
+<li>无法进行内存共享：在使用 Beam search 进行输出时，系统会为每个请求产生多个输出，这些输出序列具有公共前缀，它们可以共享 KV cache。如果直接把 KV cache 存储在单独的连续空间中，就无法进行共享。</li>
+</ol>
+<p>受到操作系统使用带分页的虚拟内存解决了内存碎片和共享的方案启发，PagedAttention 将请求的 KV Cache 划分成固定大小的块（blocks），每个 block 存储固定数量 tokens 对应的 KV Cache 数据。block 数量按需分配，此时同一条请求的 block 就不是物理连续的了，减少了大量的显存预分配导致的显存浪费与碎片问题；此外，还可以按 block 为单位进行共享。</p>
+<h2 id="Flash-Attention：降低存储访问开销"><a href="#Flash-Attention：降低存储访问开销" class="headerlink" title="Flash Attention：降低存储访问开销"></a>Flash Attention：降低存储访问开销</h2><h3 id="核心思想"><a href="#核心思想" class="headerlink" title="核心思想"></a>核心思想</h3><p>核心思想：通过分块计算Softmax来降低存储访问开销（Memory Access Cost，MAC），<strong>注意不是降低FLOPS（甚至还增加了FLOPS）</strong>。</p>
+<p>FlashAttention是一种精确的优化算法，它的计算结果在理论上与标准的Attention一致（实际会因数值问题有轻微差异）。</p>
+<p>先来看一下GPU的存储结构：</p>
+<center><br><img src="/2026/12/28/attention-complexity-opt/flash.png" width="600" class="full-image"><br></center>
+
+<blockquote>
+<p>A100存储结构以及FlashAttention示意图，<a href="https://arxiv.org/pdf/2205.14135" target="_blank" rel="noopener">图片来源</a></p>
+</blockquote>
+<p>其中GPU的存储主要由两部分构成：HBM（High Bandwidth Memory）和SRAM（Static Random-Access Memory）。从上图可看出，SRAM的读写速度远大于HBM，但其存储空间则远小于HBM。</p>
+<p>原始的Attention由于存在较多存储访问密集型任务（如Softmax），需要多次读写HBM，FlashAttention的核心思想就是将Softmax进行分块然后送进SRAM进行计算，减少对HBM的读取。</p>
+<h3 id="Softmax分块计算"><a href="#Softmax分块计算" class="headerlink" title="Softmax分块计算"></a>Softmax分块计算</h3><p>回顾下标准的Softmax计算：</p>
+<ul>
+<li>先用每个元素减去全局最大值（为了后续exp的数值稳定性）</li>
+<li>再计算每个元素的EXP项，以及所有EXP的和</li>
+<li>最后用每个元素的EXP项除以总的EXP和，得到最终的Softmax值</li>
+</ul>
+<p>分块Softmax的算法：</p>
+<ul>
+<li>首先计算一个分块的局部Softmax值，然后存储起来。</li>
+<li>当处理完下一个分块时，可以根据此时的新的最大值和全局EXP求和项来更新旧的Softmax值。接着再处理下一个分块，然后再更新</li>
+<li>当处理完所有分块后，此时的所有分块的Softmax值都是“全局的”。</li>
+</ul>
+<p>假设我们要计算从1到10的平均值，但每次只能算两个数。那么FlashAttention v1的计算方法类似于：</p>
+<ul>
+<li>第一次算出前两个数的平均值，并记录下当前已经计算过的数字数量N：(1 + 2) / 2 = 1.5,  N=2</li>
+<li>第二次算出前三个数的平均值，需要使用之前的N（N=2）来更新： ((1.5×2) + 3) / 3 = 2,  N=3。</li>
+<li>以此类推…<br>换言之，这种方法每一步计算出的都是前N个数精确的平均值，当有新的值来了后，我们再更新至新的全局平均值。</li>
+</ul>
+<p>改进版FlashAttention v2的方法类似于：</p>
+<ul>
+<li>第一次算出前两个数的和，并记录下当前已经计算过的数字数量N： 1 + 2 = 3, N = 2。</li>
+<li>第二次算出前三个数的和，并记录下当前已经计算过的数字数量N： 3 + 3 = 6, N = 3。</li>
+<li>以此类推…<br>计算完毕后，只需要将当前的总和除以N即可。</li>
+</ul>
+<p>除此之外，v2还有一个针对Causal Mask的优化：FlashAttention v1本身基于分块计算，因此如果某个分块需要被完全mask，那么可以直接跳过该分块，而无需进行任何计算。</p>
+<h1 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h1><ul>
+<li><a href="https://papers.cool/arxiv/1904.10509" target="_blank" rel="noopener">Generating Long Sequences with Sparse Transformers</a></li>
+<li><a href="https://spaces.ac.cn/archives/6853" target="_blank" rel="noopener">为节约而生：从标准Attention到稀疏Attention —— 科学空间</a></li>
+<li><a href="https://spaces.ac.cn/archives/7546" target="_blank" rel="noopener">线性Attention的探索：Attention必须有个Softmax吗？—— 科学空间</a></li>
+<li><a href="https://zhuanlan.zhihu.com/p/1969419528065773811" target="_blank" rel="noopener">LLM线性注意力(LinearAttention)的原理与细节(AlphaDeltaGate)解析 —— 知乎</a></li>
+<li><a href="https://arxiv.org/pdf/2006.16236" target="_blank" rel="noopener">Transformers are RNNs: Fast Autoregressive Transformers with Linear Attention</a></li>
+<li><a href="https://spaces.ac.cn/archives/10091" target="_blank" rel="noopener">缓存与效果的极限拉扯：从MHA、MQA、GQA到MLA —— 科学空间</a>]</li>
+<li><a href="https://zhuanlan.zhihu.com/p/642962397" target="_blank" rel="noopener">万字长文详解FlashAttention v1/v2</a></li>
+</ul>
+
+      
+    </div>
+
+    
+      
+
+
+    
+
+    
+    
+    
+
+    
+
+    
+       
+    
+    
+      <div>
+        <div style="padding: 10px 0; margin: 20px auto; width: 90%; text-align: center;">
+  <div></div>
+  <button id="rewardButton" disable="enable" onclick="var qr = document.getElementById('QR'); if (qr.style.display === 'none') {qr.style.display='block';} else {qr.style.display='none'}">
+    <span>打赏</span>
+  </button>
+  <div id="QR" style="display: none;">
+
+    
+      <div id="wechat" style="display: inline-block">
+        <img id="wechat_qr" src="/assets/wechatpay.jpg" alt="TangShusen 微信支付">
+        <p>微信支付</p>
+      </div>
+    
+
+    
+      <div id="alipay" style="display: inline-block">
+        <img id="alipay_qr" src="/assets/alipay.jpg" alt="TangShusen 支付宝">
+        <p>支付宝</p>
+      </div>
+    
+
+    
+
+  </div>
+</div>
+
+      </div>
+    
+
+    
+
+    <footer class="post-footer">
+      
+        <div class="post-tags">
+          
+            <a href="/tags/Attention/" rel="tag"># Attention</a>
+          
+        </div>
+      
+
+      
+      
+      
+
+      
+        <div class="post-nav">
+          <div class="post-nav-next post-nav-item">
+            
+              <a href="/2026/12/28/gated-attention/" rel="next" title="门控注意力Gated Attention">
+                <i class="fa fa-chevron-left"></i> 门控注意力Gated Attention
+              </a>
+            
+          </div>
+
+          <span class="post-nav-divider"></span>
+
+          <div class="post-nav-prev post-nav-item">
+            
+          </div>
+        </div>
+      
+
+      
+      
+    </footer>
+  </div>
+  
+  
+  
+  </article>
+
+
+  </div>
+
+
+          </div>
+          
+
+  
+    <div class="comments" id="comments">
+    </div>
+  
+
+
+
+        </div>
+        
+          
+  
+  <div class="sidebar-toggle">
+    <div class="sidebar-toggle-line-wrap">
+      <span class="sidebar-toggle-line sidebar-toggle-line-first"></span>
+      <span class="sidebar-toggle-line sidebar-toggle-line-middle"></span>
+      <span class="sidebar-toggle-line sidebar-toggle-line-last"></span>
+    </div>
+  </div>
+
+  <aside id="sidebar" class="sidebar">
+    
+      <div id="sidebar-dimmer"></div>
+    
+    <div class="sidebar-inner">
+
+      
+
+      
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc sidebar-nav-active" data-target="post-toc-wrap">
+            文章目录
+          </li>
+          <li class="sidebar-nav-overview" data-target="site-overview-wrap">
+            站点概览
+          </li>
+        </ul>
+      
+
+      <section class="site-overview-wrap sidebar-panel">
+        <div class="site-overview">
+          <div class="site-author motion-element" itemprop="author" itemscope="" itemtype="http://schema.org/Person">
+            
+              <img class="site-author-image" itemprop="image" src="/assets/header.jpg" alt="TangShusen">
+            
+              <p class="site-author-name" itemprop="name">TangShusen</p>
+              <p class="site-description motion-element" itemprop="description"></p>
+          </div>
+
+          
+            <nav class="site-state motion-element">
+              
+                <div class="site-state-item site-state-posts">
+                
+                  <a href="/archives/">
+                
+                    <span class="site-state-item-count">24</span>
+                    <span class="site-state-item-name">日志</span>
+                  </a>
+                </div>
+              
+
+              
+                
+                
+                <div class="site-state-item site-state-categories">
+                  <a href="/categories/index.html">
+                    
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                    <span class="site-state-item-count">10</span>
+                    <span class="site-state-item-name">分类</span>
+                  </a>
+                </div>
+              
+
+              
+                
+                
+                <div class="site-state-item site-state-tags">
+                  <a href="/tags/index.html">
+                    
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                    <span class="site-state-item-count">38</span>
+                    <span class="site-state-item-name">标签</span>
+                  </a>
+                </div>
+              
+            </nav>
+          
+
+          
+            <div class="feed-link motion-element">
+              <a href="/atom.xml" rel="alternate">
+                <i class="fa fa-rss"></i>
+                RSS
+              </a>
+            </div>
+          
+
+          
+            <div class="links-of-author motion-element">
+              
+                <span class="links-of-author-item">
+                  
+                  
+                    
+                  
+                  
+                    
+                  
+                  <a href="https://github.com/shusentang" title="GitHub &rarr; https://github.com/shusentang" rel="noopener" target="_blank"><i class="fa fa-fw fa-github"></i>GitHub</a>
+                </span>
+              
+                <span class="links-of-author-item">
+                  
+                  
+                    
+                  
+                  
+                    
+                  
+                  <a href="https://www.zhihu.com/people/tang-shu-sen-77/activities" title="知乎 &rarr; https://www.zhihu.com/people/tang-shu-sen-77/activities" rel="noopener" target="_blank"><i class="fa fa-fw fa-globe"></i>知乎</a>
+                </span>
+              
+            </div>
+          
+
+          
+
+          
+          
+            <div class="links-of-blogroll motion-element links-of-blogroll-block">
+              <div class="links-of-blogroll-title">
+                <i class="fa  fa-fw fa-link"></i>
+                我的项目
+              </div>
+              <ul class="links-of-blogroll-list">
+                
+                  <li class="links-of-blogroll-item">
+                    <a href="https://github.com/ShusenTang/LeetCode" title="https://github.com/ShusenTang/LeetCode" rel="noopener" target="_blank">LeetCode题解</a>
+                  </li>
+                
+                  <li class="links-of-blogroll-item">
+                    <a href="https://shusentang.github.io/Dive-into-DL-PyTorch" title="https://shusentang.github.io/Dive-into-DL-PyTorch" rel="noopener" target="_blank">《动手学深度学习》(PyTorch版)</a>
+                  </li>
+                
+                  <li class="links-of-blogroll-item">
+                    <a href="https://shusentang.github.io/Deep-Learning-with-PyTorch-Chinese" title="https://shusentang.github.io/Deep-Learning-with-PyTorch-Chinese" rel="noopener" target="_blank">《Deep Learning with PyTorch》中文翻译</a>
+                  </li>
+                
+              </ul>
+            </div>
+          
+
+          
+            
+          
+          
+
+        </div>
+      </section>
+
+      
+      <!--noindex-->
+        <section class="post-toc-wrap motion-element sidebar-panel sidebar-panel-active">
+          <div class="post-toc">
+
+            
+              
+            
+
+            
+              <div class="post-toc-content"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#算法优化（用精度换效率）"><span class="nav-text">算法优化（用精度换效率）</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#稀疏注意力：只关注部分Token"><span class="nav-text">稀疏注意力：只关注部分Token</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#线性注意力：去掉Softmax"><span class="nav-text">线性注意力：去掉Softmax</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#Softmax带来的问题"><span class="nav-text">Softmax带来的问题</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#线性注意力的基本形式"><span class="nav-text">线性注意力的基本形式</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#RNN形态"><span class="nav-text">RNN形态</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#紧凑注意力：减少KV-Cache开销"><span class="nav-text">紧凑注意力：减少KV Cache开销</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#MQA：所有头共享KV"><span class="nav-text">MQA：所有头共享KV</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#GQA：分组共享，折中方案"><span class="nav-text">GQA：分组共享，折中方案</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#MLA：低秩压缩"><span class="nav-text">MLA：低秩压缩</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#工程优化（极致榨取硬件性能）"><span class="nav-text">工程优化（极致榨取硬件性能）</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#KV-Cache：用空间换时间"><span class="nav-text">KV Cache：用空间换时间</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#PagedAttention：高效显存管理"><span class="nav-text">PagedAttention：高效显存管理</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Flash-Attention：降低存储访问开销"><span class="nav-text">Flash Attention：降低存储访问开销</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#核心思想"><span class="nav-text">核心思想</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Softmax分块计算"><span class="nav-text">Softmax分块计算</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#参考"><span class="nav-text">参考</span></a></li></ol></div>
+            
+
+          </div>
+        </section>
+      <!--/noindex-->
+      
+
+      
+
+    </div>
+  </aside>
+
+
+        
+      </div>
+    </main>
+
+    <footer id="footer" class="footer">
+      <div class="footer-inner">
+        <div class="copyright">&copy; 2018 – <span itemprop="copyrightYear">2026</span>
+  <span class="with-love" id="animate">
+    <i class="fa fa-user"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">TangShusen tip:本博客在电脑端食用更佳~</span>
+
+  
+
+  
+</div>
+
+
+
+
+
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+    <span id="busuanzi_container_site_pv">total view times: <span id="busuanzi_value_site_pv"></span>
+</span>
+
+
+
+
+
+
+        
+
+
+
+
+
+
+
+
+        
+      </div>
+    </footer>
+
+    
+      <div class="back-to-top">
+        <i class="fa fa-arrow-up"></i>
+        
+      </div>
+    
+
+    
+	
+    
+
+    
+  </div>
+
+  
+
+<script type="text/javascript">
+  if (Object.prototype.toString.call(window.Promise) !== '[object Function]') {
+    window.Promise = null;
+  }
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+    
+      
+  
+  <script type="text/javascript" color="0,0,255" opacity="0.5" zindex="-1" count="99" src="/lib/canvas-nest/canvas-nest.min.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+  
+    <script type="text/javascript" src="/lib/jquery/index.js?v=2.1.3"></script>
+  
+
+  
+  
+    <script type="text/javascript" src="/lib/velocity/velocity.min.js?v=1.2.1"></script>
+  
+
+  
+  
+    <script type="text/javascript" src="/lib/velocity/velocity.ui.min.js?v=1.2.1"></script>
+  
+
+
+  
+
+
+  <script type="text/javascript" src="/js/src/utils.js?v=6.5.0"></script>
+
+  <script type="text/javascript" src="/js/src/motion.js?v=6.5.0"></script>
+
+
+
+  
+  
+
+  
+  <script type="text/javascript" src="/js/src/scrollspy.js?v=6.5.0"></script>
+<script type="text/javascript" src="/js/src/post-details.js?v=6.5.0"></script>
+
+
+
+  
+
+
+  <script type="text/javascript" src="/js/src/bootstrap.js?v=6.5.0"></script>
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+
+  <script src="//cdn1.lncld.net/static/js/3.0.4/av-min.js"></script>
+  
+  
+  <script src="//unpkg.com/valine/dist/Valine.min.js"></script>
+  
+  <script type="text/javascript">
+    var GUEST = ['nick','mail','link'];
+    var guest = 'nick,mail,link';
+    guest = guest.split(',').filter(function (item) {
+      return GUEST.indexOf(item)>-1;
+    });
+    new Valine({
+        el: '#comments' ,
+        verify: false,
+        notify: true,
+        appId: 'Bi7QlJPklJ2hjFFoWMd1D2gB-gzGzoHsz',
+        appKey: 'yMWxfGo3ABn8yS13Ytq43Rdk',
+        placeholder: '在上面填上你的邮箱再评论可以收到我的回复哟~',
+        avatar:'mm',
+        meta:guest,
+        pageSize:'10' || 10,
+        visitor: false
+    });
+  </script>
+
+
+
+  
+
+
+
+
+
+  
+
+  
+  <script>
+    
+    function addCount(Counter) {
+      var $visitors = $(".leancloud_visitors");
+      var url = $visitors.attr('id').trim();
+      var title = $visitors.attr('data-flag-title').trim();
+
+      Counter('get', '/classes/Counter', { where: JSON.stringify({ url }) })
+        .done(function ({ results }) {
+          if (results.length > 0) {
+            var counter = results[0];
+            
+            Counter('put', `/classes/Counter/${counter.objectId}`, JSON.stringify({ time: { "__op":"Increment", "amount":1 } }))
+            
+            .done(function () {
+                  var $element = $(document.getElementById(url));
+                  $element.find('.leancloud-visitors-count').text(counter.time + 1);
+            })
+            
+            .fail(function ({ responseJSON }) {
+                console.log('Failed to save Visitor num, with error message: ' + responseJSON.error);
+            })
+          } else {
+            
+              var $element = $(document.getElementById(url));
+              $element.find('.leancloud-visitors-count').text('Counter not initialized! See more at console err msg.');
+              console.error('ATTENTION! LeanCloud counter has security bug, see here how to solve it: https://github.com/theme-next/hexo-leancloud-counter-security. \n But you also can use LeanCloud without security, by set \'security\' option to \'false\'.');
+            
+          }
+        })
+      .fail(function ({ responseJSON }) {
+        console.log('LeanCloud Counter Error:' + responseJSON.code + " " + responseJSON.error);
+      });
+    }
+    
+
+    $(function() {
+      $.get('https://app-router.leancloud.cn/2/route?appId=' + "TH5bGglgABPqXSsUxDTpqs7l-gzGzoHsz")
+        .done(function ({ api_server }) {
+          var Counter = function (method, url, data) {
+            return $.ajax({
+              method: method,
+              url: `https://${api_server}/1.1${url}`,
+              headers: {
+                'X-LC-Id': "TH5bGglgABPqXSsUxDTpqs7l-gzGzoHsz",
+                'X-LC-Key': "zK9lN00t9W1flFbM75hsjojR",
+                'Content-Type': 'application/json',
+              },
+              data: data,
+            });
+          };
+          
+          addCount(Counter);
+          
+        })
+    });
+  </script>
+
+
+
+  
+
+  
+
+  
+
+  
+  
+
+  
+  
+
+  
+    
+      <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      tex2jax: {
+        inlineMath: [ ['$','$'], ["\\(","\\)"]  ],
+        processEscapes: true,
+        skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      TeX: {equationNumbers: { autoNumber: "AMS" }}
+    });
+</script>
+
+<script type="text/x-mathjax-config">
+    MathJax.Hub.Queue(function() {
+      var all = MathJax.Hub.getAllJax(), i;
+        for (i=0; i < all.length; i += 1) {
+          all[i].SourceElement().parentNode.className += ' has-jax';
+        }
+    });
+</script>
+<script type="text/javascript" src="//cdn.jsdelivr.net/npm/mathjax@2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+    
+  
+
+
+  
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+</body>
+</html>

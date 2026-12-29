@@ -6,7 +6,7 @@
   <link href="/atom.xml" rel="self"/>
   
   <link href="https://tangshusen.me/"/>
-  <updated>2026-12-28T07:43:51.078Z</updated>
+  <updated>2026-12-29T08:29:16.141Z</updated>
   <id>https://tangshusen.me/</id>
   
   <author>
@@ -15,6 +15,26 @@
   </author>
   
   <generator uri="http://hexo.io/">Hexo</generator>
+  
+  <entry>
+    <title>Attention性能优化</title>
+    <link href="https://tangshusen.me/2026/12/28/attention-complexity-opt/"/>
+    <id>https://tangshusen.me/2026/12/28/attention-complexity-opt/</id>
+    <published>2026-12-28T07:54:20.000Z</published>
+    <updated>2026-12-29T08:29:16.141Z</updated>
+    
+    <summary type="html">
+    
+      &lt;p&gt;标准 Transformer 中的 Self-Attention 的复杂度是 $O(L^2)$，L为序列长度，对于序列很长时复杂度变得难以接受，需要优化。分为两大类：&lt;strong&gt;算法优化&lt;/strong&gt;（通常会改变计算结果，是一种近似）和&lt;strong&gt;工程优化&lt;/strong&gt;（理论上保持结果不变，通过工程优化加速）。&lt;/p&gt;
+    
+    </summary>
+    
+      <category term="LLM" scheme="https://tangshusen.me/categories/LLM/"/>
+    
+    
+      <category term="Attention" scheme="https://tangshusen.me/tags/Attention/"/>
+    
+  </entry>
   
   <entry>
     <title>门控注意力Gated Attention</title>
@@ -438,30 +458,6 @@
     
     
       <category term="kaggle,classification" scheme="https://tangshusen.me/tags/kaggle-classification/"/>
-    
-  </entry>
-  
-  <entry>
-    <title>Longest Palindromic Substring(最长回文子串)</title>
-    <link href="https://tangshusen.me/2018/12/01/Longest-Palindromic-Substring/"/>
-    <id>https://tangshusen.me/2018/12/01/Longest-Palindromic-Substring/</id>
-    <published>2018-12-01T14:23:15.000Z</published>
-    <updated>2019-11-18T13:30:09.130Z</updated>
-    
-    <summary type="html">
-    
-      &lt;h1 id=&quot;1-问题描述&quot;&gt;&lt;a href=&quot;#1-问题描述&quot; class=&quot;headerlink&quot; title=&quot;1. 问题描述&quot;&gt;&lt;/a&gt;1. 问题描述&lt;/h1&gt;&lt;p&gt;Given a string s, find the longest palindromic substring in s. You may assume that the maximum length of s is 1000.&lt;br&gt;给定一个字符串s，找出s中的最长回文子串。s的长度不超过1000.&lt;/p&gt;
-    
-    </summary>
-    
-      <category term="LeetCode" scheme="https://tangshusen.me/categories/LeetCode/"/>
-    
-    
-      <category term="动态规划" scheme="https://tangshusen.me/tags/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/"/>
-    
-      <category term="马拉车算法" scheme="https://tangshusen.me/tags/%E9%A9%AC%E6%8B%89%E8%BD%A6%E7%AE%97%E6%B3%95/"/>
-    
-      <category term="字符串" scheme="https://tangshusen.me/tags/%E5%AD%97%E7%AC%A6%E4%B8%B2/"/>
     
   </entry>
   
