@@ -24,4 +24,5 @@
 {"title":"Streaming VQ召回模型与实践经验","url":"/2026/11/29/svq/"},
 {"title":"Attention性能优化","url":"/2026/12/28/attention-complexity-opt/"},
 {"title":"门控注意力Gated Attention","url":"/2026/12/28/gated-attention/"},
+{"title":"搜广推之连续值预估","url":"/2026/12/29/gmv/"},
 ]
