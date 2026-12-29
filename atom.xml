@@ -6,7 +6,7 @@
   <link href="/atom.xml" rel="self"/>
   
   <link href="https://tangshusen.me/"/>
-  <updated>2026-12-29T08:29:16.141Z</updated>
+  <updated>2026-12-29T09:59:09.147Z</updated>
   <id>https://tangshusen.me/</id>
   
   <author>
@@ -15,6 +15,32 @@
   </author>
   
   <generator uri="http://hexo.io/">Hexo</generator>
+  
+  <entry>
+    <title>搜广推之连续值预估</title>
+    <link href="https://tangshusen.me/2026/12/29/gmv/"/>
+    <id>https://tangshusen.me/2026/12/29/gmv/</id>
+    <published>2026-12-29T09:17:14.000Z</published>
+    <updated>2026-12-29T09:59:09.147Z</updated>
+    
+    <summary type="html">
+    
+      &lt;center&gt;&lt;br&gt;&lt;img src=&quot;/2026/12/29/gmv/cover.png&quot; width=&quot;800&quot; class=&quot;full-image&quot;&gt;&lt;br&gt;&lt;/center&gt;
+
+&lt;p&gt;下单金额GMV预估是一个经典的连续值预估场景，除此之外还有一些其他的连续值预估场景，比如用户生命周期价值（LTV）、付费/付费次数、流量价值、观看时长等等。相比较为成熟的CTR/CVR这样的二分类任务，连续值预估建模方式在业界没有一个比较统一的方案。此文主要根据业界公开工作以及我在电商场景的实践经验，介绍下连续值预估目前常见的范式，以及如何解决在电商场景可能会遇到的GMV延迟建模问题，欢迎大家一起交流学习~&lt;/p&gt;
+    
+    </summary>
+    
+      <category term="搜广推" scheme="https://tangshusen.me/categories/%E6%90%9C%E5%B9%BF%E6%8E%A8/"/>
+    
+    
+      <category term="连续值预估" scheme="https://tangshusen.me/tags/%E8%BF%9E%E7%BB%AD%E5%80%BC%E9%A2%84%E4%BC%B0/"/>
+    
+      <category term="延迟建模" scheme="https://tangshusen.me/tags/%E5%BB%B6%E8%BF%9F%E5%BB%BA%E6%A8%A1/"/>
+    
+      <category term="LTV" scheme="https://tangshusen.me/tags/LTV/"/>
+    
+  </entry>
   
   <entry>
     <title>Attention性能优化</title>
@@ -436,28 +462,6 @@
       <category term="语法" scheme="https://tangshusen.me/tags/%E8%AF%AD%E6%B3%95/"/>
     
       <category term="坑" scheme="https://tangshusen.me/tags/%E5%9D%91/"/>
-    
-  </entry>
-  
-  <entry>
-    <title>Quick, Draw! Doodle Recognition Challenge 总结</title>
-    <link href="https://tangshusen.me/2018/12/05/kaggle-doodle-reco/"/>
-    <id>https://tangshusen.me/2018/12/05/kaggle-doodle-reco/</id>
-    <published>2018-12-05T13:58:29.000Z</published>
-    <updated>2019-01-04T12:28:03.949Z</updated>
-    
-    <summary type="html">
-    
-      &lt;center&gt;&lt;br&gt;&lt;img src=&quot;/2018/12/05/kaggle-doodle-reco/cover.png&quot; width=&quot;900&quot; class=&quot;full-image&quot;&gt;&lt;br&gt;&lt;/center&gt;
-
-&lt;p&gt;这个比赛于12.05早上结束，最终结果是排在69/1316、铜牌，离银牌区差4名，还是比较遗憾的。不过这是我第一次花大量时间和精力在图像分类问题上，作为一个小菜鸡能拿到牌还算满意。现在作个总结。另外本次比赛我的所有代码（带注释）已经开源(&lt;a href=&quot;https://github.com/ShusenTang/kaggle-doodle-recognition&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;戳我&lt;/a&gt;)，有兴趣的可以看看，顺便给个star。&lt;/p&gt;
-    
-    </summary>
-    
-      <category term="Competitions" scheme="https://tangshusen.me/categories/Competitions/"/>
-    
-    
-      <category term="kaggle,classification" scheme="https://tangshusen.me/tags/kaggle-classification/"/>
     
   </entry>
   

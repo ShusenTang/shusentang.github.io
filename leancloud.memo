@@ -22,5 +22,6 @@
 {"title":"如何从0到1构建一个Agent","url":"/2026/11/29/agent/"},
 {"title":"Streaming VQ召回模型","url":"/2026/11/29/svq/"},
 {"title":"Streaming VQ召回模型与实践经验","url":"/2026/11/29/svq/"},
+{"title":"Attention性能优化","url":"/2026/12/28/attention-complexity-opt/"},
 {"title":"门控注意力Gated Attention","url":"/2026/12/28/gated-attention/"},
 ]
